@@ -65,6 +65,7 @@
     @media (max-width:380px) { header .gap-3 { font-size:11px; gap:8px; } header .w-9 { width:30px; height:30px; } }
     button:focus-visible, a:focus-visible, .slider-perilla:focus-visible { outline:2px solid var(--dorado-brillo); outline-offset:2px; }
     button:disabled { cursor:not-allowed; }
+    @media (max-width:340px) { header > button > div:last-child { display:none; } }
     #btn-filtro-libres.activo { border-color:var(--dorado); background:rgba(212,175,55,.2); color:#f5d061; }
     #contenedor-qr svg { width:9rem; height:9rem; display:block; }
     #toasts, #modal-overlay { position:fixed; }
@@ -196,6 +197,7 @@
           <span class="text-[11px] font-bold text-[#d4af37] px-2.5 py-1 rounded-full bg-[#d4af37]/10">Paso 1/3</span>
         </div>
         <h2 class="font-editorial text-3xl font-bold text-white uppercase mt-4 mb-3">Elige tu Servicio</h2>
+        <p class="text-[11px] text-gray-400 mb-3">Elige un corte. Puedes agregar cejas o reservación.</p>
         <div id="lista-servicios" class="space-y-2.5 pr-0.5"></div>
       </div>
       <div class="pt-4 space-y-2">
@@ -515,6 +517,9 @@ const CONFIG = {
   estilos: ['Low Fade', 'Mid Fade', 'High Fade', 'Tijera arriba', 'Barba definida', 'Diseño / Línea']
 };
 
+/* Solo se puede elegir uno de estos por cita */
+const CORTES = ['corte-normal', 'desvanecidos', 'barba-corte', 'corte-navaja'];
+
 const CLIENTE_KEY = 'barber_franks_cliente_v1';
 const IDS_KEY = 'barber_franks_ids';
 
@@ -599,11 +604,12 @@ function libresDe(fecha, min) {
 }
 
 /* =========================================================================
-   DATOS: Netlify Function (/api/agenda) + Netlify Blobs
+   DATOS: función de Vercel (/api/agenda) + Upstash Redis
    ========================================================================= */
 const nube = {
   clave: null,
   seq: 0,
+  fallos: 0,
   authAdmin: { currentUser: null },
   async api(op, datos = {}) {
     const r = await fetch('/api/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, clave: this.clave || undefined, ...datos }) });
@@ -614,7 +620,7 @@ const nube = {
   ids() { return leer(IDS_KEY, []); },
   async cargar() {
     await this.sincronizar();
-    setInterval(() => { if (!document.hidden) this.sincronizar(); }, 10000);
+    setInterval(() => { if (!document.hidden) this.sincronizar(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sincronizar(); });
   },
   async sincronizar() {
@@ -629,11 +635,12 @@ const nube = {
       estado.ocupados = r.ocupados;
       estado.citas = r.citas;
       if (r.agenda) estado.agenda = r.agenda;
-      estado.listo = true; estado.falloNube = false;
+      estado.listo = true; estado.falloNube = false; this.fallos = 0;
       refrescar();
     } catch (e) {
       if (e.message === 'NO_ADMIN' && this.clave) { this.clave = null; this.authAdmin.currentUser = null; }
-      else if (!estado.falloNube) fallo(e);
+      /* ya con horarios cargados, avisa hasta el tercer fallo seguido */
+      else if (!estado.falloNube && (++this.fallos >= 3 || !estado.listo)) fallo(e);
     }
   },
   async crear(cita) {
@@ -947,7 +954,7 @@ async function cancelarCita(id) {
     await datos.cambiarEstado(c, 'cancelada');
     refrescar();
     notificar('Cita cancelada y horario liberado.');
-  } catch (e) { console.error(e); notificar('No se pudo cancelar la cita.', 'err'); }
+  } catch (e) { console.error(e); datos.sincronizar(); notificar('No se pudo cancelar la cita.', 'err'); }
 }
 
 function descargarICS() {
@@ -997,7 +1004,7 @@ async function entrarAdmin() {
     cerrarModales();
     irAPaso(5, ['MODO BARBERO', 'AGENDA DE FRANK']);
   } catch (e) {
-    notificar(e.message === 'NO_ADMIN' ? 'Contraseña incorrecta.' : 'No se pudo entrar. Intenta de nuevo.', 'err');
+    notificar(e.message === 'NO_ADMIN' ? 'Contraseña incorrecta.' : e.message === 'DEMASIADOS_INTENTOS' ? 'Demasiados intentos. Espera 15 minutos.' : 'No se pudo entrar. Intenta de nuevo.', 'err');
   } finally { btn.disabled = false; }
 }
 
@@ -1043,10 +1050,13 @@ function alternarBloqueo(hora) {
   const esta = estado.ocupados.some((o) => o.fecha === f && o.hora === hora && o.tipo === 'bloqueo');
   accionAdmin(() => (esta ? datos.liberar(f, [hora]) : datos.bloquear(f, [hora])), `${hora12(hora)} ${esta ? 'liberado' : 'bloqueado'}.`);
 }
-function alternarDia() {
+async function alternarDia() {
   const f = estado.fechaAdmin, ocup = ocupadosDe(f);
   const libres = turnosDelDia().filter((h) => !ocup.has(h));
-  if (libres.length) return accionAdmin(() => datos.bloquear(f, libres), 'Día cerrado. Las citas ya agendadas se conservan.');
+  if (libres.length) {
+    if (!(await preguntar('¿Cerrar el día?', fechaLegible(f), 'Sí, cerrar'))) return;
+    return accionAdmin(() => datos.bloquear(f, libres), 'Día cerrado. Las citas ya agendadas se conservan.');
+  }
   const bloq = estado.ocupados.filter((o) => o.fecha === f && o.tipo === 'bloqueo').map((o) => o.hora);
   if (bloq.length) accionAdmin(() => datos.liberar(f, bloq), 'Día reabierto.');
 }
@@ -1186,7 +1196,11 @@ const ACCIONES = {
   ir: (el) => irAPaso(Number(el.dataset.paso), el.dataset.cortina ? el.dataset.cortina.split('|') : null),
   servicio: (el) => {
     const id = el.dataset.id, i = estado.servicios.indexOf(id);
-    i >= 0 ? estado.servicios.splice(i, 1) : estado.servicios.push(id);
+    if (i >= 0) estado.servicios.splice(i, 1);
+    else {
+      if (CORTES.includes(id)) estado.servicios = estado.servicios.filter((s) => !CORTES.includes(s));
+      estado.servicios.push(id);
+    }
     vibrar(); renderServicios();
   },
   dia: (el) => { estado.fecha = el.dataset.fecha; estado.fechaElegida = true; estado.hora = ''; vibrar(); renderDias(); renderHoras(); },
