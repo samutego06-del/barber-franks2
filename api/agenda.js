@@ -10,11 +10,11 @@ const DIAS_ARCHIVO = 90;
 /* Si cambias precios, duraciones u horarios en index.html, cámbialos aquí también */
 const SERVICIOS = {
   'Corte Normal': { precio: 100, min: 30 },
-  'Desvanecidos': { precio: 100, min: 40 },
-  'Delineado de Barba + Corte': { precio: 100, min: 45 },
-  'Corte con Navaja': { precio: 100, min: 40 },
-  'Cejas': { precio: 100, min: 15 },
-  'Reservación de Cita': { precio: 100, min: 45 }
+  'Desvanecidos': { precio: 100, min: 30 },
+  'Delineado de Barba + Corte': { precio: 100, min: 30 },
+  'Corte con Navaja': { precio: 100, min: 30 },
+  'Cejas': { precio: 100, min: 30 },
+  'Reservación de Cita': { precio: 100, min: 30 }
 };
 /* Solo uno de estos por cita */
 const CORTES = ['Corte Normal', 'Desvanecidos', 'Delineado de Barba + Corte', 'Corte con Navaja'];

@@ -72,6 +72,17 @@
     #btn-filtro-libres.activo { border-color:var(--dorado); background:rgba(212,175,55,.2); color:#f5d061; }
     #contenedor-qr svg { width:9rem; height:9rem; display:block; }
     #toasts, #modal-overlay { position:fixed; }
+    #pantalla-carga { position:absolute; inset:0; z-index:70; background:radial-gradient(circle at 50% 40%, rgba(212,175,55,.18), transparent 55%), #090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .5s ease, visibility .5s; }
+    #pantalla-carga.fuera { opacity:0; visibility:hidden; pointer-events:none; }
+    .carga-logo { width:132px; height:132px; border-radius:50%; overflow:hidden; border:2px solid var(--dorado); background:#000; box-shadow:0 0 40px rgba(212,175,55,.35); animation:latido 1.6s ease-in-out infinite; }
+    .carga-logo img { width:100%; height:100%; object-fit:cover; }
+    .carga-barra { width:150px; height:3px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; }
+    .carga-barra span { display:block; height:100%; width:40%; border-radius:3px; background:linear-gradient(90deg,var(--dorado-oscuro),var(--dorado-brillo)); animation:correr 1.1s ease-in-out infinite; }
+    @keyframes latido { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+    @keyframes correr { 0% { transform:translateX(-110%); } 100% { transform:translateX(260%); } }
+    .caja-scroll { max-height:82dvh; overflow-y:auto; }
+    .galeria-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .galeria-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:1px solid rgba(212,175,55,.3); background:#13151b; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
     /* ---------- Computadora (desde 900px). En celular no cambia nada ---------- */
     @media (min-width:900px) {
@@ -118,6 +129,13 @@
 <body>
   <div class="app-shell" id="app-shell">
     <canvas id="canvas-fondo"></canvas>
+
+    <div id="pantalla-carga" role="status" aria-label="Cargando">
+      <div class="carga-logo"><img alt="Barber Franks" class="logo-marca" /></div>
+      <div class="font-editorial" style="font-size:30px;font-weight:700;letter-spacing:.06em;color:#fff">BARBER FRANKS</div>
+      <div style="font-size:10px;letter-spacing:.3em;color:var(--dorado);font-weight:800">BARBER SHOP</div>
+      <div class="carga-barra"><span></span></div>
+    </div>
 
     <div id="cortina-barrido" aria-hidden="true">
       <div class="w-24 h-24 rounded-full bg-black border-2 border-black/40 overflow-hidden mb-4 shadow-2xl">
@@ -220,6 +238,10 @@
           <button type="button" data-accion="admin" class="hover:text-[#d4af37] transition flex items-center gap-1">
             <i class="fa-solid fa-lock text-[9px]"></i><span>Acceso Frank</span>
           </button>
+        </div>
+        <div class="flex items-center justify-center gap-3 text-[10px] text-gray-500">
+          <button type="button" id="btn-galeria" data-accion="galeria" class="hidden hover:text-[#d4af37] transition"><i class="fa-regular fa-images text-[#d4af37]"></i> Galería de cortes</button>
+          <button type="button" data-accion="privacidad" class="hover:text-[#d4af37] transition underline">Aviso de privacidad</button>
         </div>
       </div>
     </section>
@@ -365,6 +387,7 @@
             <span id="txt-btn-confirmar" class="text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5d061]">Desliza para confirmar</span>
           </div>
         </div>
+        <p class="text-center text-[10px] text-gray-500">Al confirmar aceptas el <button type="button" data-accion="privacidad" class="underline text-[#d4af37]">Aviso de Privacidad</button>.</p>
         <p class="text-center text-[11px] text-gray-500">¿Dudas? Escríbenos por <a href="https://wa.me/522941399288" target="_blank" rel="noopener noreferrer" class="text-[#d4af37] underline">WhatsApp</a>.</p>
       </div>
     </section>
@@ -526,6 +549,25 @@
         </div>
       </div>
 
+      <div id="modal-privacidad-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
+        <h3 class="font-editorial text-2xl font-bold text-white uppercase text-center">Aviso de Privacidad</h3>
+        <div class="text-left text-xs text-gray-300 space-y-2.5 leading-relaxed">
+          <p><strong class="text-[#d4af37]">Responsable:</strong> <span id="priv-responsable"></span>, con domicilio en <span id="priv-domicilio"></span>.</p>
+          <p><strong class="text-[#d4af37]">Datos que pedimos:</strong> tu nombre y tu teléfono de WhatsApp, además de la fecha, hora y servicio de tu cita. No pedimos datos sensibles.</p>
+          <p><strong class="text-[#d4af37]">Para qué los usamos:</strong> apartar y administrar tu cita, avisarte o recordártela por WhatsApp y llevar tu tarjeta de cliente frecuente.</p>
+          <p><strong class="text-[#d4af37]">Con quién:</strong> no vendemos ni compartimos tus datos. Se guardan en servicios de internet que usamos para operar esta página.</p>
+          <p><strong class="text-[#d4af37]">Tus derechos:</strong> puedes pedir acceder a tus datos, corregirlos, borrarlos u oponerte a su uso (derechos ARCO) escribiendo por <a id="priv-wa" href="#" target="_blank" rel="noopener noreferrer" class="underline text-[#d4af37]">WhatsApp</a>.</p>
+          <p><strong class="text-[#d4af37]">Cambios:</strong> si este aviso cambia, lo publicaremos en esta misma página. Última actualización: diciembre de 2026.</p>
+        </div>
+        <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Entendido</button>
+      </div>
+
+      <div id="modal-galeria-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
+        <h3 class="font-editorial text-2xl font-bold text-white uppercase text-center">Galería de Cortes</h3>
+        <div id="galeria-fotos" class="galeria-grid"></div>
+        <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Cerrar</button>
+      </div>
+
       <div id="modal-instalar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
         <div class="w-12 h-12 rounded-full bg-black border border-[#d4af37] overflow-hidden mx-auto"><img alt="Icono" class="logo-marca w-full h-full object-cover" /></div>
         <h3 class="font-editorial text-2xl font-bold text-white uppercase">Guárdala en tu Celular</h3>
@@ -549,6 +591,9 @@ const CONFIG = {
   whatsapp: '522941399288',
   direccion: 'Barber Franks Barber Shop (Ver ubicación en Google Maps)',
   urlMaps: 'https://maps.app.goo.gl/RjzhMD5dBtWUByg9A',
+  responsable: 'Franks',          // EDITA: nombre completo de Frank o del negocio
+  domicilioAviso: 'https://maps.app.goo.gl/i3NM2y3PwHRpQXx99',   // EDITA: domicilio de la barbería
+  galeria: ['fotos/corte1.jpg', 'fotos/corte2.jpg', 'fotos/corte3.jpg'],                           // Ejemplo: ['fotos/corte1.jpg', 'fotos/corte2.jpg'] (6 u 8 fotos, con permiso del cliente)
   logos: ['logo.png'],
   fotos: ['frank.jpg'],
   zonaHoraria: 'America/Mexico_City',
@@ -560,11 +605,11 @@ const CONFIG = {
   metaLealtad: 5,
   servicios: [
     { id: 'corte-normal', nombre: 'Corte Normal', desc: 'Corte clásico limpio a máquina o tijera', precio: 100, min: 30, tag: '' },
-    { id: 'desvanecidos', nombre: 'Desvanecidos', desc: 'Fade bajo, medio o alto con acabado pulido', precio: 100, min: 40, tag: '' },
-    { id: 'barba-corte', nombre: 'Delineado de Barba + Corte', desc: 'Corte completo + perfilado de barba', precio: 100, min: 45, tag: 'Favorito' },
-    { id: 'corte-navaja', nombre: 'Corte con Navaja', desc: 'Terminado fino a navaja y toalla', precio: 100, min: 40, tag: '' },
-    { id: 'cejas', nombre: 'Cejas', desc: 'Limpieza y perfilado natural', precio: 100, min: 15, tag: '' },
-    { id: 'reservacion', nombre: 'Reservación de Cita', desc: 'Atención prioritaria garantizada', precio: 100, min: 45, tag: 'VIP' }
+    { id: 'desvanecidos', nombre: 'Desvanecidos', desc: 'Fade bajo, medio o alto con acabado pulido', precio: 100, min: 30, tag: '' },
+    { id: 'barba-corte', nombre: 'Delineado de Barba + Corte', desc: 'Corte completo + perfilado de barba', precio: 100, min: 30, tag: 'Favorito' },
+    { id: 'corte-navaja', nombre: 'Corte con Navaja', desc: 'Terminado fino a navaja y toalla', precio: 100, min: 30, tag: '' },
+    { id: 'cejas', nombre: 'Cejas', desc: 'Limpieza y perfilado natural', precio: 100, min: 30, tag: '' },
+    { id: 'reservacion', nombre: 'Reservación de Cita', desc: 'Atención prioritaria garantizada', precio: 100, min: 30, tag: 'VIP' }
   ],
   estilos: ['Low Fade', 'Mid Fade', 'High Fade', 'Tijera arriba', 'Barba definida', 'Diseño / Línea']
 };
@@ -1167,7 +1212,7 @@ function marcarAsistio(id) {
    MODALES Y AVISOS
    ========================================================================= */
 let resolver = null, focoPrevio = null;
-const CAJAS = ['modal-login-box', 'modal-instalar-box', 'modal-confirmar-box'];
+const CAJAS = ['modal-login-box', 'modal-instalar-box', 'modal-confirmar-box', 'modal-privacidad-box', 'modal-galeria-box'];
 function abrirModal(caja) {
   focoPrevio = document.activeElement;
   $('modal-overlay').classList.remove('hidden');
@@ -1324,6 +1369,8 @@ const ACCIONES = {
   logo: () => { vibrar([15, 25, 15]); lanzarConfeti(); },
   admin: abrirAdmin,
   instalar: () => abrirModal('modal-instalar-box'),
+  privacidad: () => abrirModal('modal-privacidad-box'),
+  galeria: () => abrirModal('modal-galeria-box'),
   cerrar: () => cerrarModales(false),
   si: () => cerrarModales(true),
   'servicio-admin': (el) => {
@@ -1351,10 +1398,31 @@ function arrancar() {
   document.querySelectorAll('.foto-barbero').forEach((img) => cargarImagen(img, CONFIG.fotos));
   $('link-maps-inicio').href = $('tk-link-maps').href = CONFIG.urlMaps;
   $('tk-direccion').textContent = CONFIG.direccion;
+  $('priv-responsable').textContent = CONFIG.responsable;
+  if (/^https?:\/\//.test(CONFIG.domicilioAviso)) {
+    const a = document.createElement('a');
+    a.href = CONFIG.domicilioAviso; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.className = 'underline text-[#d4af37]'; a.textContent = 'esta ubicación en Google Maps';
+    $('priv-domicilio').replaceChildren(a);
+  } else $('priv-domicilio').textContent = CONFIG.domicilioAviso;
+  $('priv-wa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Hola, quiero ejercer mis derechos sobre mis datos personales')}`;
+  if (CONFIG.galeria.length) {
+    $('btn-galeria').classList.remove('hidden');
+    $('galeria-fotos').innerHTML = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" loading="lazy" />`).join('');
+  }
   iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D();
   renderServicios();
   refrescar();
-  nube.cargar();
+  /* Pantalla de carga: se quita al conocer la agenda (mínimo 1.4 s, máximo 5 s) */
+  const inicioCarga = Date.now();
+  let quitada = false;
+  const quitarCarga = () => {
+    if (quitada) return; quitada = true;
+    const resto = Math.max(0, 1400 - (Date.now() - inicioCarga));
+    setTimeout(() => { $('pantalla-carga').classList.add('fuera'); setTimeout(() => $('pantalla-carga').remove(), 700); }, resto);
+  };
+  setTimeout(quitarCarga, 5000);
+  nube.cargar().then(quitarCarga, quitarCarga);
   // La hora avanza: refrescar turnos aunque la página quede abierta
   setInterval(() => { if (estado.paso <= 2) refrescar(); }, 30000);
 }
