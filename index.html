@@ -99,6 +99,41 @@
     @keyframes pasar { to { transform:translateX(calc(-50% - 5px)); } }
     @media (prefers-reduced-motion: reduce) { .carrusel-fotos { overflow-x:auto; -webkit-mask-image:none; mask-image:none; } }
     @media (min-width:900px) { #lista-servicios > :only-child { grid-column:1 / -1; } .carrusel-pista img { width:200px; height:260px; } }
+    /* ---------- Luz y reflejo en lo seleccionado ---------- */
+    [data-accion="servicio"][aria-pressed="true"], [data-accion="dia"][aria-pressed="true"], [data-accion="hora"][aria-pressed="true"],
+    [data-accion="estilo"][aria-pressed="true"], [data-accion="servicio-admin"][aria-pressed="true"], [data-accion="dia-admin"][aria-pressed="true"] {
+      position:relative; overflow:hidden; animation:brillo 2.4s ease-in-out infinite;
+    }
+    [data-accion="servicio"][aria-pressed="true"]::after, [data-accion="dia"][aria-pressed="true"]::after, [data-accion="hora"][aria-pressed="true"]::after,
+    [data-accion="estilo"][aria-pressed="true"]::after, [data-accion="servicio-admin"][aria-pressed="true"]::after, [data-accion="dia-admin"][aria-pressed="true"]::after,
+    .btn-dorado:not(:disabled)::after {
+      content:''; position:absolute; top:-20%; bottom:-20%; left:0; width:45%; pointer-events:none;
+      background:linear-gradient(105deg, transparent 0%, rgba(255,255,255,.38) 50%, transparent 100%);
+      transform:translateX(-160%) skewX(-18deg); animation:reflejo 3.4s ease-in-out infinite;
+    }
+    .btn-dorado:not(:disabled)::after { animation-duration:4.2s; animation-delay:1s; background:linear-gradient(105deg, transparent 0%, rgba(255,255,255,.5) 50%, transparent 100%); }
+    [data-accion="servicio"][aria-pressed="true"] { box-shadow:0 0 22px rgba(212,175,55,.28), inset 0 0 18px rgba(245,208,97,.10); }
+    /* Luz que recorre el borde */
+    @property --ang { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+    [data-accion="servicio"][aria-pressed="true"]::before,
+    [data-accion="dia"][aria-pressed="true"]::before,
+    [data-accion="hora"][aria-pressed="true"]::before,
+    [data-accion="estilo"][aria-pressed="true"]::before,
+    [data-accion="servicio-admin"][aria-pressed="true"]::before,
+    [data-accion="dia-admin"][aria-pressed="true"]::before,
+    .slider-confirmar::before {
+      content:''; position:absolute; inset:0; border-radius:inherit; padding:2px; pointer-events:none;
+      background:conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, rgba(245,208,97,.9) 300deg, #fffbe6 345deg, transparent 360deg);
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+      mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      animation:giroBorde 2.8s linear infinite;
+    }
+    .slider-confirmar { overflow:hidden; }
+    @keyframes giroBorde { to { --ang:360deg; } }
+    @keyframes reflejo { 0% { transform:translateX(-160%) skewX(-18deg); } 55%, 100% { transform:translateX(420%) skewX(-18deg); } }
+    @keyframes brillo { 0%, 100% { box-shadow:0 0 6px rgba(245,208,97,.30); } 50% { box-shadow:0 0 18px rgba(245,208,97,.65); } }
+    .slider-perilla { animation:pulsoPerilla 1.8s ease-in-out infinite; }
+    @keyframes pulsoPerilla { 0%, 100% { box-shadow:0 4px 16px rgba(212,175,55,.45); } 50% { box-shadow:0 4px 26px rgba(245,208,97,.95); } }
     .caja-scroll { max-height:82dvh; overflow-y:auto; }
     .galeria-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
     .galeria-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:1px solid rgba(212,175,55,.3); background:#13151b; }
