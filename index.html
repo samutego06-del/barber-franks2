@@ -632,6 +632,7 @@ const CONFIG = {
   intervaloMin: 30,
   margenMin: 10,
   diasDescanso: [],       // 0 = domingo ... 6 = sábado. Ejemplo: [0]
+  diasVisibles: 30,       // días que se pueden ver y reservar (el servidor acepta hasta 30)
   metaLealtad: 5,
   servicios: [
     { id: 'reservacion', nombre: 'Reservación de Cita', desc: 'Atención prioritaria garantizada', precio: 100, min: 30, tag: 'VIP' }
@@ -844,7 +845,7 @@ function ajustarFecha() {
   if (estado.fechaElegida) return;
   estado.fecha = hoy;
   if (!estado.listo) return;
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < CONFIG.diasVisibles; i++) {
     const f = sumarDias(hoy, i);
     if (libresDe(f, duracion() || 30).length) { estado.fecha = f; break; }
   }
@@ -906,7 +907,7 @@ function renderResumen() {
 const DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 function htmlDias(seleccion, accion, bloquearDescanso) {
   const hoy = ahora().fecha;
-  return Array.from({ length: 14 }, (_, i) => {
+  return Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
     const iso = sumarDias(hoy, i), d = fechaObj(iso), sel = iso === seleccion, off = bloquearDescanso && descansa(iso);
     return `<button type="button" data-accion="${accion}" data-fecha="${iso}" aria-pressed="${sel}" aria-label="${fechaLegible(iso)}" ${off ? 'disabled' : ''}
       class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#d4af37] border-[#d4af37] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
