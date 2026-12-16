@@ -27,13 +27,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
-    :root { --dorado:#ffc914; --dorado-brillo:#ffd94a; --dorado-oscuro:#9a7b1c; --fondo:#090a0d; --texto:#f5f5f7; }
+    :root { --dorado:#d4af37; --dorado-brillo:#f5d061; --dorado-oscuro:#9a7b1c; --fondo:#090a0d; --texto:#f5f5f7; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin:0; background-color:#050608; color:var(--texto); font-family:'DM Sans',sans-serif; min-height:100dvh; display:flex; justify-content:center; overflow-x:hidden; }
     .font-editorial { font-family:'Cormorant Garamond',serif; letter-spacing:0.02em; }
-    .app-shell { position:relative; width:100%; max-width:440px; min-height:100dvh; background:radial-gradient(circle at 50% 12%, rgba(255,201,20,0.14), transparent 52%), var(--fondo); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 60px rgba(0,0,0,0.85); }
-    @media (min-width:500px) { .app-shell { min-height:94dvh; margin:3dvh 0; border-radius:36px; border:1px solid rgba(255,201,20,0.25); } }
-    #cortina-barrido { position:absolute; inset:0; z-index:60; background:linear-gradient(155deg,#f3ce5e 0%,#ffc914 48%,#8f6d13 100%); color:#090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; text-align:center; transform:translateX(105%); pointer-events:none; }
+    .app-shell { position:relative; width:100%; max-width:440px; min-height:100dvh; background:radial-gradient(circle at 50% 12%, rgba(212,175,55,0.14), transparent 52%), var(--fondo); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 60px rgba(0,0,0,0.85); }
+    @media (min-width:500px) { .app-shell { min-height:94dvh; margin:3dvh 0; border-radius:36px; border:1px solid rgba(212,175,55,0.25); } }
+    #cortina-barrido { position:absolute; inset:0; z-index:60; background:linear-gradient(155deg,#f3ce5e 0%,#d4af37 48%,#8f6d13 100%); color:#090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; text-align:center; transform:translateX(105%); pointer-events:none; }
     .vista-paso { display:none; flex:1; flex-direction:column; animation:aparecerPaso .34s cubic-bezier(.22,1,.36,1) forwards; }
     .vista-paso.activa { display:flex; }
     @keyframes aparecerPaso { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
@@ -44,10 +44,10 @@
     .tactil:active { transform:scale(.97); }
     .sin-scroll::-webkit-scrollbar { display:none; }
     .sin-scroll { -ms-overflow-style:none; scrollbar-width:none; }
-    #barra-progreso-top { position:absolute; bottom:0; left:0; height:2px; background:linear-gradient(90deg,var(--dorado-oscuro),var(--dorado-brillo)); transition:width .45s cubic-bezier(.22,1,.36,1); box-shadow:0 0 10px rgba(255,217,74,.7); }
-    .slider-confirmar { position:relative; height:56px; border-radius:18px; background:#141720; border:1px solid rgba(255,201,20,.45); overflow:hidden; user-select:none; touch-action:pan-y; }
-    .slider-relleno { position:absolute; inset:0 auto 0 0; width:52px; background:linear-gradient(90deg,rgba(255,201,20,.2),rgba(255,217,74,.45)); pointer-events:none; }
-    .slider-perilla { position:absolute; top:4px; left:4px; width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,var(--dorado-brillo),var(--dorado)); color:#090a0d; display:flex; align-items:center; justify-content:center; font-weight:900; box-shadow:0 4px 16px rgba(255,201,20,.45); cursor:grab; z-index:2; touch-action:none; border:0; padding:0; }
+    #barra-progreso-top { position:absolute; bottom:0; left:0; height:2px; background:linear-gradient(90deg,var(--dorado-oscuro),var(--dorado-brillo)); transition:width .45s cubic-bezier(.22,1,.36,1); box-shadow:0 0 10px rgba(245,208,97,.7); }
+    .slider-confirmar { position:relative; height:56px; border-radius:18px; background:#141720; border:1px solid rgba(212,175,55,.45); overflow:hidden; user-select:none; touch-action:pan-y; }
+    .slider-relleno { position:absolute; inset:0 auto 0 0; width:52px; background:linear-gradient(90deg,rgba(212,175,55,.2),rgba(245,208,97,.45)); pointer-events:none; }
+    .slider-perilla { position:absolute; top:4px; left:4px; width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,var(--dorado-brillo),var(--dorado)); color:#090a0d; display:flex; align-items:center; justify-content:center; font-weight:900; box-shadow:0 4px 16px rgba(212,175,55,.45); cursor:grab; z-index:2; touch-action:none; border:0; padding:0; }
     .slider-perilla:active { cursor:grabbing; }
     .flip-contenedor { perspective:1100px; }
     .flip-inner { position:relative; width:100%; transition:transform .65s cubic-bezier(.22,1,.36,1); transform-style:preserve-3d; }
@@ -58,7 +58,7 @@
     .flip-contenedor.volteado .flip-cara { pointer-events:none; }
     #canvas-fondo { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
     .tarjeta-3d { position:relative; transform-style:preserve-3d; transition:transform .18s ease-out; }
-    .tarjeta-3d::after { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,217,74,.22), transparent 65%); opacity:0; transition:opacity .25s ease; pointer-events:none; }
+    .tarjeta-3d::after { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(245,208,97,.22), transparent 65%); opacity:0; transition:opacity .25s ease; pointer-events:none; }
     .tarjeta-3d:hover::after, .tarjeta-3d.tocando::after { opacity:1; }
     header span { white-space:nowrap; }
     header { padding-left:14px !important; padding-right:14px !important; }
@@ -69,16 +69,16 @@
     button:focus-visible, a:focus-visible, .slider-perilla:focus-visible { outline:2px solid var(--dorado-brillo); outline-offset:2px; }
     button:disabled { cursor:not-allowed; }
     @media (max-width:340px) { header > button > div:last-child { display:none; } }
-    #btn-filtro-libres.activo { border-color:var(--dorado); background:rgba(255,201,20,.2); color:#ffd94a; }
+    #btn-filtro-libres.activo { border-color:var(--dorado); background:rgba(212,175,55,.2); color:#f5d061; }
     #contenedor-qr svg { width:9rem; height:9rem; display:block; }
     #toasts, #modal-overlay { position:fixed; }
-    #pantalla-carga { position:absolute; inset:0; z-index:70; background:radial-gradient(circle at 50% 40%, rgba(255,201,20,.18), transparent 55%), #090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .5s ease, visibility .5s; }
+    #pantalla-carga { position:absolute; inset:0; z-index:70; background:radial-gradient(circle at 50% 40%, rgba(212,175,55,.18), transparent 55%), #090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .5s ease, visibility .5s; }
     #pantalla-carga.fuera { opacity:0; visibility:hidden; pointer-events:none; }
     @keyframes llenar { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(18% 0 0 0); } }
     .carga-logo { position:relative; width:170px; height:170px; }
     .carga-logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
     .carga-logo .vacio { filter:grayscale(1) brightness(.35); opacity:.7; }
-    .carga-logo .lleno { clip-path:inset(100% 0 0 0); animation:llenar 2.2s cubic-bezier(.3,.6,.4,1) forwards; filter:drop-shadow(0 0 14px rgba(255,217,74,.45)); }
+    .carga-logo .lleno { clip-path:inset(100% 0 0 0); animation:llenar 2.2s cubic-bezier(.3,.6,.4,1) forwards; filter:drop-shadow(0 0 14px rgba(245,208,97,.45)); }
     .carga-logo .lleno.listo { animation:none; clip-path:inset(0 0 0 0); transition:clip-path .35s ease; }
     .carga-barra { width:150px; height:3px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; }
     .carga-barra span { display:block; height:100%; width:40%; border-radius:3px; background:linear-gradient(90deg,var(--dorado-oscuro),var(--dorado-brillo)); animation:correr 1.1s ease-in-out infinite; }
@@ -95,7 +95,7 @@
     .carrusel-fotos { margin-top:18px; overflow:hidden; border-radius:18px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
     .carrusel-pista { display:flex; gap:10px; width:max-content; animation:pasar var(--dur,20s) linear infinite; }
     .carrusel-fotos:hover .carrusel-pista { animation-play-state:paused; }
-    .carrusel-pista img { width:150px; height:200px; object-fit:cover; border-radius:16px; border:1px solid rgba(255,201,20,.35); background:#13151b; flex:none; }
+    .carrusel-pista img { width:150px; height:200px; object-fit:cover; border-radius:16px; border:1px solid rgba(212,175,55,.35); background:#13151b; flex:none; }
     @keyframes pasar { to { transform:translateX(calc(-50% - 5px)); } }
     @media (prefers-reduced-motion: reduce) { .carrusel-fotos { overflow-x:auto; -webkit-mask-image:none; mask-image:none; } }
     @media (min-width:900px) { #lista-servicios > :only-child { grid-column:1 / -1; } .carrusel-pista img { width:200px; height:260px; } }
@@ -112,7 +112,7 @@
       transform:translateX(-160%) skewX(-18deg); animation:reflejo 3.4s ease-in-out infinite;
     }
     .btn-dorado:not(:disabled)::after { animation-duration:4.2s; animation-delay:1s; background:linear-gradient(105deg, transparent 0%, rgba(255,255,255,.5) 50%, transparent 100%); }
-    [data-accion="servicio"][aria-pressed="true"] { box-shadow:0 0 22px rgba(255,201,20,.28), inset 0 0 18px rgba(255,217,74,.10); }
+    [data-accion="servicio"][aria-pressed="true"] { box-shadow:0 0 22px rgba(212,175,55,.28), inset 0 0 18px rgba(245,208,97,.10); }
     /* Luz que recorre el borde */
     @property --ang { syntax:'<angle>'; initial-value:0deg; inherits:false; }
     [data-accion="servicio"][aria-pressed="true"]::before,
@@ -123,7 +123,7 @@
     [data-accion="dia-admin"][aria-pressed="true"]::before,
     .slider-confirmar::before {
       content:''; position:absolute; inset:0; border-radius:inherit; padding:2px; pointer-events:none;
-      background:conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, rgba(255,217,74,.9) 300deg, #fffbe6 345deg, transparent 360deg);
+      background:conic-gradient(from var(--ang), transparent 0deg, transparent 230deg, rgba(245,208,97,.9) 300deg, #fffbe6 345deg, transparent 360deg);
       -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
       mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
       animation:giroBorde 2.8s linear infinite;
@@ -131,19 +131,19 @@
     .slider-confirmar { overflow:hidden; }
     @keyframes giroBorde { to { --ang:360deg; } }
     .logo-anillo { position:absolute; inset:-7px; border-radius:50%; padding:3px; pointer-events:none;
-      background:conic-gradient(from var(--ang), transparent 0deg, transparent 200deg, rgba(255,217,74,.85) 290deg, #fffbe6 340deg, transparent 360deg);
+      background:conic-gradient(from var(--ang), transparent 0deg, transparent 200deg, rgba(245,208,97,.85) 290deg, #fffbe6 340deg, transparent 360deg);
       -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
       mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
       animation:giroBorde 4s linear infinite; }
     .logo-flota { animation:flota 4.5s ease-in-out infinite; }
     @keyframes flota { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
     @keyframes reflejo { 0% { transform:translateX(-160%) skewX(-18deg); } 55%, 100% { transform:translateX(420%) skewX(-18deg); } }
-    @keyframes brillo { 0%, 100% { box-shadow:0 0 6px rgba(255,217,74,.30); } 50% { box-shadow:0 0 18px rgba(255,217,74,.65); } }
+    @keyframes brillo { 0%, 100% { box-shadow:0 0 6px rgba(245,208,97,.30); } 50% { box-shadow:0 0 18px rgba(245,208,97,.65); } }
     .slider-perilla { animation:pulsoPerilla 1.8s ease-in-out infinite; }
-    @keyframes pulsoPerilla { 0%, 100% { box-shadow:0 4px 16px rgba(255,201,20,.45); } 50% { box-shadow:0 4px 26px rgba(255,217,74,.95); } }
+    @keyframes pulsoPerilla { 0%, 100% { box-shadow:0 4px 16px rgba(212,175,55,.45); } 50% { box-shadow:0 4px 26px rgba(245,208,97,.95); } }
     .caja-scroll { max-height:82dvh; overflow-y:auto; }
     .galeria-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-    .galeria-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:1px solid rgba(255,201,20,.3); background:#13151b; }
+    .galeria-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:1px solid rgba(212,175,55,.3); background:#13151b; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
     /* ---------- Computadora (desde 900px). En celular no cambia nada ---------- */
     @media (min-width:900px) {
@@ -186,69 +186,6 @@
       #paso-1 > div:last-child, #paso-2 > div:last-child, #paso-3 > div:last-child, #paso-4 > div:last-child, #paso-5 > div:last-child { width:100%; max-width:420px; align-self:center; justify-self:center; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&display=swap" rel="stylesheet" />
-<style>
-:root{--dorado:#ffc914;--dorado-brillo:#ffd94a;--fondo:#0c0c0c}
-body{font-family:'Archivo',system-ui,sans-serif;background:#000}
-.app-shell{background:var(--fondo);overflow:clip}
-.font-editorial{font-family:'Anton','Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em}
-#cortina-barrido,#pantalla-carga{position:fixed}
-#canvas-fondo,.logo-anillo{display:none}
-.app-shell [class*="tracking-["]{letter-spacing:0;text-transform:none}
-#etiqueta-mes::first-letter{text-transform:uppercase}
-.app-shell *::after,.slider-confirmar::before,.app-shell [aria-pressed="true"]::before{animation:none!important;display:none}
-.app-shell [aria-pressed="true"],.slider-perilla{animation:none!important;box-shadow:none!important}
-.vista-paso .text-\[9px\],.vista-paso .text-\[10px\]{font-size:11px}
-.vista-paso .rounded-3xl,.vista-paso .rounded-2xl{border-radius:8px}
-.vista-paso .shadow-xl,.vista-paso .shadow-lg{box-shadow:none}
-.app-shell .btn-dorado{background:var(--dorado);color:#0c0c0c;border-radius:6px;font-family:'Anton',sans-serif;font-weight:400;font-size:17px;letter-spacing:.04em;min-height:54px;box-shadow:none}
-.app-shell .btn-dorado:hover{background:var(--dorado-brillo)}
-.app-shell #modal-overlay .btn-dorado,.app-shell #btn-walkin{min-height:44px;font-size:14px}
-[data-accion="hora"],[data-accion="dia"],[data-accion="dia-admin"],[data-accion="servicio"]{border-radius:6px}
-#inp-nombre,#inp-telefono,.slider-confirmar,.slider-relleno,.slider-perilla,#tk-link-wa{border-radius:6px}
-#catalogo-cortes{grid-template-columns:1fr;gap:0}
-#catalogo-cortes>div{background:none;border:0;border-bottom:1px solid #2a2a2a;border-radius:0;padding:12px 0}
-#catalogo-cortes b{font-size:15px}#catalogo-cortes span{font-size:12px}
-.carrusel-fotos,.carrusel-pista img{border-radius:6px;border:0}
-header button[id^="nav-"]{padding:8px 0;border-bottom:2px solid transparent}
-header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
-#paso-0{padding:0!important}
-.portada{position:relative;height:min(68svh,560px);min-height:430px;display:flex;align-items:flex-end}
-.portada>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
-.portada::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(12,12,12,.8) 65%,#0c0c0c)}
-.portada-texto{position:relative;z-index:2;padding:0 20px 8px;width:100%}
-.portada h1{font-size:clamp(48px,13vw,60px);line-height:1;text-transform:uppercase;color:#fff;margin:10px 0 12px}
-.portada p{font-size:15px;line-height:1.5;color:#d8d8d8;margin:0 0 16px;max-width:34ch}
-.estado{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:#000c;padding:7px 10px;border-radius:4px}
-.poste{height:8px;background:repeating-linear-gradient(115deg,#c8202f 0 14px,#f4f4f4 14px 28px,#1e4fa3 28px 42px,#f4f4f4 42px 56px)}
-.cuerpo{padding:0 20px 28px}
-.cuerpo h2{font-size:30px;text-transform:uppercase;margin:32px 0 14px;color:#fff}
-.trabajos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.trabajos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
-.datos{margin:0;font-size:14px}
-.datos div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #2a2a2a}
-.datos dt{color:#999}.datos dd{margin:0;text-align:right;font-weight:700}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.dos a{border:1px solid #555;border-radius:6px;padding:15px;text-align:center;font-weight:700;font-size:14px}
-.dos a:hover{border-color:var(--dorado);color:var(--dorado)}
-.lealtad{width:100%;margin-top:28px;padding:16px;background:var(--dorado);color:#0c0c0c;border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
-.lealtad b{display:block;font-family:'Anton';font-weight:400;font-size:20px}
-.lealtad #lealtad-resumen-inicio{font-size:12px;font-weight:700}
-.lealtad #lealtad-sellos-inicio span{background:#0c0c0c;border-color:#0c0c0c;color:#888}
-.lealtad #lealtad-sellos-inicio span[class*="bg-["]{color:var(--dorado)}
-.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;font-size:12px;color:#888}
-.pie button{padding:8px 0;text-decoration:underline}
-@media(max-width:899px){#paso-1>div:last-child,#paso-2>div:last-child{position:sticky;bottom:0;z-index:15;background:var(--fondo);padding-bottom:10px}}
-@media(min-width:900px){
- #paso-0.activa{display:block}
- .portada{height:600px;display:grid;grid-template-columns:1fr 1fr;align-items:center}
- .portada>img{left:50%;width:50%}.portada::before{display:none}
- .portada-texto{padding:0 48px}.portada h1{font-size:76px}
- .cuerpo{padding:0 48px 40px}
- .trabajos{grid-template-columns:repeat(3,1fr)}
-}
-@media(min-width:900px){.trabajos img:first-child{display:block}}
-</style>
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -274,70 +211,99 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
     <header class="relative z-20 flex items-center justify-between px-5 pt-4 pb-3 border-b border-white/5 bg-[#090a0d]/85 backdrop-blur-md">
       <div id="barra-progreso-top" style="width:15%;"></div>
       <button type="button" data-accion="ir" data-paso="0" class="flex items-center gap-2.5 text-left tactil">
-        <div class="w-9 h-9 rounded-full bg-black border border-[#ffc914]/70 overflow-hidden shrink-0">
+        <div class="w-9 h-9 rounded-full bg-black border border-[#d4af37]/70 overflow-hidden shrink-0">
           <img alt="Barber Franks" class="logo-marca w-full h-full object-cover" />
         </div>
         <div>
           <span class="font-editorial text-lg font-bold tracking-wider text-white block leading-none">BARBER FRANKS</span>
-          <span class="text-[9px] uppercase tracking-[0.22em] text-[#ffc914] font-bold">Barber Shop</span>
+          <span class="text-[9px] uppercase tracking-[0.22em] text-[#d4af37] font-bold">Barber Shop</span>
         </div>
       </button>
       <div class="flex items-center gap-3 text-xs font-semibold">
-        <button type="button" data-accion="ir" data-paso="0" id="nav-inicio" class="text-[#ffc914] transition">Inicio</button>
-        <button type="button" data-accion="ir" data-paso="1" id="nav-reservar" class="text-gray-400 hover:text-white transition">Reservas</button>
+        <button type="button" data-accion="ir" data-paso="0" id="nav-inicio" class="text-[#d4af37] transition">Inicio</button>
+        <button type="button" data-accion="ir" data-paso="1" data-cortina="ELIGE TU SERVICIO|PASO 1 DE 3" id="nav-reservar" class="text-gray-400 hover:text-white transition">Reservas</button>
         <button type="button" data-accion="ir" data-paso="4" id="nav-citas" class="text-gray-400 hover:text-white transition flex items-center gap-1">
           <span>Mis Citas</span>
-          <span id="badge-citas" class="px-1.5 py-0.5 rounded-full bg-[#ffc914] text-black text-[10px] font-extrabold">0</span>
+          <span id="badge-citas" class="px-1.5 py-0.5 rounded-full bg-[#d4af37] text-black text-[10px] font-extrabold">0</span>
         </button>
       </div>
     </header>
 
     <!-- PASO 0: PORTADA -->
-    <section id="paso-0" class="vista-paso activa relative z-10">
-  <div class="portada">
-    <img src="fotos/corte3.jpg" alt="Corte con diseño a navaja hecho por Frank" />
-    <div class="portada-texto">
-      <span class="estado"><span id="punto-vivo" class="w-1.5 h-1.5 rounded-full bg-gray-500"></span><span id="estado-vivo-barber">Consultando agenda…</span></span>
-      <h1 class="font-editorial">Tu corte,<br>a tu estilo</h1>
-      <p>Desvanecidos, barba y diseños a navaja con Frank. Aparta tu hora y llega directo a la silla.</p>
-      <button type="button" data-accion="ir" data-paso="1" class="btn-dorado w-full">Reservar mi cita</button>
-    </div>
-  </div>
-  <div class="cuerpo">
-    <h2 class="font-editorial">Salidos de la silla</h2>
-    <div class="trabajos">
-      <img src="fotos/corte1.jpg" alt="Diseño con líneas en color naranja" loading="lazy" />
-      <img src="fotos/corte2.jpg" alt="Desvanecido bajo con textura arriba" loading="lazy" />
-    </div>
-    <h2 class="font-editorial">Antes de venir</h2>
-    <dl class="datos">
-      <div><dt>Horario</dt><dd>Todos los días, 7:00 AM a 8:00 PM</dd></div>
-      <div><dt>Cita</dt><dd>$100, 30 minutos</dd></div>
-      <div><dt>Barbero</dt><dd>Frank</dd></div>
-    </dl>
-    <div class="dos">
-      <a href="https://wa.me/522941399288?text=Hola%20Barber%20Franks,%20quiero%20informes%20para%20una%20cita" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a id="link-maps-inicio" href="https://maps.app.goo.gl/RjzhMD5dBtWUByg9A" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
-    </div>
-    <button type="button" data-accion="ir" data-paso="4" class="lealtad">
-      <span><b>Cliente frecuente</b><span id="lealtad-resumen-inicio">0 / 5 visitas para premio</span></span>
-      <span id="lealtad-sellos-inicio" class="flex items-center gap-1"></span>
-    </button>
-    <div class="pie">
-      <button type="button" data-accion="instalar">Instalar en celular</button>
-      <button type="button" data-accion="privacidad">Aviso de privacidad</button>
-      <button type="button" data-accion="admin">Acceso Frank</button>
-    </div>
-  </div>
-  <div class="poste" aria-hidden="true"></div>
-</section>
+    <section id="paso-0" class="vista-paso activa relative z-10 px-5 pt-4 pb-5 justify-between">
+      <div class="text-center mt-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#d4af37] text-[10px] font-bold uppercase tracking-[0.18em]">
+          <span id="punto-vivo" class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+          <span id="estado-vivo-barber">Consultando agenda…</span>
+        </div>
+
+        <div data-accion="logo" data-inclina="18" class="tarjeta-3d relative w-40 h-40 mx-auto my-4 rounded-full cursor-pointer" style="touch-action:pan-y">
+          <span class="logo-anillo" aria-hidden="true"></span>
+          <div class="absolute inset-0 rounded-full bg-[#d4af37]/20 blur-2xl"></div>
+          <div class="logo-flota relative w-full h-full rounded-full bg-black border-2 border-[#d4af37] overflow-hidden shadow-2xl">
+            <img alt="Barber Franks Logo" class="logo-marca w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#d4af37] font-bold">Tu Barbero de Confianza</p>
+        <h1 class="font-editorial text-5xl font-bold text-white uppercase tracking-tight leading-none mt-1">FRANK</h1>
+        <p class="text-xs text-gray-400 mt-1.5 max-w-[270px] mx-auto leading-relaxed">Cortes clásicos, desvanecidos pulidos y ritual de navaja sin esperas.</p>
+
+        <button type="button" data-accion="ir" data-paso="4"
+          class="tactil mt-3 w-full max-w-[310px] mx-auto bg-[#13151b]/90 border border-[#d4af37]/30 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+          <div class="text-left">
+            <span class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#d4af37] block">Tarjeta Cliente Frecuente</span>
+            <span id="lealtad-resumen-inicio" class="text-[11px] text-gray-300 font-semibold">0 / 5 visitas para premio</span>
+          </div>
+          <div id="lealtad-sellos-inicio" class="flex items-center gap-1"></div>
+        </button>
+
+      </div>
+
+      <div class="space-y-3 mt-4">
+        <div class="flex items-center justify-center gap-3 text-xs font-extrabold">
+          <span class="w-7 h-7 rounded-full bg-[#d4af37] text-black flex items-center justify-center shadow">1</span>
+          <span class="w-6 h-[1px] bg-white/15"></span>
+          <span class="w-7 h-7 rounded-full bg-white/5 text-gray-500 flex items-center justify-center">2</span>
+          <span class="w-6 h-[1px] bg-white/15"></span>
+          <span class="w-7 h-7 rounded-full bg-white/5 text-gray-500 flex items-center justify-center">3</span>
+        </div>
+
+        <button type="button" data-accion="ir" data-paso="1" data-cortina="¡VAMOS CON FRANK!|ELIGE TU SERVICIO"
+          class="btn-dorado w-full py-4 rounded-2xl text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl">
+          <span>Agendar cita</span><i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="https://wa.me/522941399288?text=Hola%20Barber%20Franks,%20quiero%20informes%20para%20una%20cita" target="_blank" rel="noopener noreferrer"
+            class="py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-[11px] font-semibold text-gray-300 hover:text-emerald-400 flex items-center justify-center gap-1.5 transition tactil">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i><span>WhatsApp</span>
+          </a>
+          <a id="link-maps-inicio" href="https://maps.app.goo.gl/RjzhMD5dBtWUByg9A" target="_blank" rel="noopener noreferrer"
+            class="py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-[11px] font-semibold text-gray-300 hover:text-[#d4af37] flex items-center justify-center gap-1.5 transition tactil">
+            <i class="fa-solid fa-location-dot text-[#d4af37] text-xs"></i><span>Cómo llegar</span>
+          </a>
+        </div>
+        <div class="flex items-center justify-between px-1 text-[10px] text-gray-500">
+          <button type="button" data-accion="instalar" class="hover:text-[#d4af37] transition flex items-center gap-1">
+            <i class="fa-solid fa-mobile-screen-button text-[#d4af37]"></i><span>Instalar en celular</span>
+          </button>
+          <button type="button" data-accion="admin" class="hover:text-[#d4af37] transition flex items-center gap-1">
+            <i class="fa-solid fa-lock text-[9px]"></i><span>Acceso Frank</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-center gap-3 text-[10px] text-gray-500">
+          <button type="button" data-accion="privacidad" class="hover:text-[#d4af37] transition underline">Aviso de privacidad</button>
+        </div>
+      </div>
+    </section>
 
     <!-- PASO 1: SERVICIO -->
     <section id="paso-1" class="vista-paso relative z-10 px-5 pt-4 pb-6 justify-between">
       <div>
         <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-black border border-[#ffc914]/80 overflow-hidden shrink-0">
+            <div class="w-11 h-11 rounded-full bg-black border border-[#d4af37]/80 overflow-hidden shrink-0">
               <img alt="Frank" class="foto-barbero w-full h-full object-cover object-[52%_24%]" />
             </div>
             <div>
@@ -345,7 +311,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
               <strong class="text-sm font-extrabold text-white tracking-wide">FRANK</strong>
             </div>
           </div>
-          <span class="text-[11px] font-bold text-[#ffc914] px-2.5 py-1 rounded-full bg-[#ffc914]/10">Paso 1/3</span>
+          <span class="text-[11px] font-bold text-[#d4af37] px-2.5 py-1 rounded-full bg-[#d4af37]/10">Paso 1/3</span>
         </div>
         <h2 class="font-editorial text-3xl font-bold text-white uppercase mt-4 mb-3">Elige tu Servicio</h2>
         <p class="text-[11px] text-gray-400 mb-3">Aparta tu lugar con Frank. Mira algunos de sus trabajos:</p>
@@ -368,7 +334,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
       <div>
         <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-black border border-[#ffc914]/80 overflow-hidden shrink-0">
+            <div class="w-10 h-10 rounded-full bg-black border border-[#d4af37]/80 overflow-hidden shrink-0">
               <img alt="Frank" class="foto-barbero w-full h-full object-cover object-[52%_24%]" />
             </div>
             <div class="min-w-0">
@@ -376,16 +342,16 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
               <strong class="text-xs font-extrabold text-white">FRANK</strong>
             </div>
           </div>
-          <button type="button" data-accion="ir" data-paso="1" class="text-xs font-bold text-[#ffc914] shrink-0 tactil">Cambiar</button>
+          <button type="button" data-accion="ir" data-paso="1" class="text-xs font-bold text-[#d4af37] shrink-0 tactil">Cambiar</button>
         </div>
 
         <div class="flex items-baseline justify-between mt-4 mb-2">
           <h2 class="font-editorial text-3xl font-bold text-white uppercase">¿Cuándo vienes?</h2>
-          <span class="text-[11px] font-bold text-[#ffc914]">Paso 2/3</span>
+          <span class="text-[11px] font-bold text-[#d4af37]">Paso 2/3</span>
         </div>
 
         <div class="flex items-center justify-between mb-2">
-          <span id="etiqueta-mes" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#ffc914]">DICIEMBRE</span>
+          <span id="etiqueta-mes" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">DICIEMBRE</span>
           <span class="text-[10px] text-gray-500">7:00 AM a 8:00 PM</span>
         </div>
         <div id="carrusel-dias" class="flex gap-2 overflow-x-auto sin-scroll pb-1"></div>
@@ -395,7 +361,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
             <span class="text-[10px] text-gray-400">Elige tu turno preferido</span>
             <button type="button" id="btn-filtro-libres" data-accion="solo-libres" aria-pressed="false"
               class="tactil px-2.5 py-1 rounded-full text-[10px] font-bold border border-white/10 bg-white/[0.03] text-gray-300">
-              <i class="fa-solid fa-bolt text-[#ffc914] mr-1"></i>Solo libres
+              <i class="fa-solid fa-bolt text-[#d4af37] mr-1"></i>Solo libres
             </button>
           </div>
           <div>
@@ -427,20 +393,20 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
     <section id="paso-3" class="vista-paso relative z-10 px-5 pt-4 pb-6 justify-between">
       <div class="space-y-3.5">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#ffc914] uppercase tracking-wider">Paso 3 de 3</span>
+          <span class="text-[11px] font-bold text-[#d4af37] uppercase tracking-wider">Paso 3 de 3</span>
           <button type="button" data-accion="ir" data-paso="2" class="text-xs text-gray-400 hover:text-white tactil">
             <i class="fa-solid fa-arrow-left mr-1"></i> Cambiar hora
           </button>
         </div>
         <h2 class="font-editorial text-3xl font-bold text-white uppercase leading-none">Revisa tu Cita</h2>
 
-        <div class="bg-gradient-to-br from-[#191c24] to-[#111318] border border-[#ffc914]/40 rounded-3xl p-4 flex items-center justify-between gap-3 shadow-lg">
+        <div class="bg-gradient-to-br from-[#191c24] to-[#111318] border border-[#d4af37]/40 rounded-3xl p-4 flex items-center justify-between gap-3 shadow-lg">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#ffc914]">FRANK</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#d4af37]">FRANK</span>
             <p id="rev-hora-grande" class="text-3xl font-extrabold text-white tracking-tight mt-0.5">10:30 AM</p>
             <p id="rev-fecha-larga" class="text-xs text-gray-400 mt-0.5">Hoy</p>
           </div>
-          <div class="w-16 h-16 rounded-full bg-black border-2 border-[#ffc914]/80 overflow-hidden shrink-0">
+          <div class="w-16 h-16 rounded-full bg-black border-2 border-[#d4af37]/80 overflow-hidden shrink-0">
             <img alt="Frank" class="foto-barbero w-full h-full object-cover object-[52%_24%]" />
           </div>
         </div>
@@ -448,18 +414,18 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
         <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-3.5 space-y-2 text-xs">
           <div class="flex justify-between gap-2"><span class="text-gray-400">Servicio</span><span id="rev-servicios" class="font-bold text-white text-right">Corte Normal</span></div>
           <div class="flex justify-between gap-2"><span class="text-gray-400">Duración</span><span id="rev-duracion" class="font-semibold text-gray-200">30 min</span></div>
-          <div class="flex justify-between gap-2 pt-2 border-t border-white/10"><span class="text-gray-400">Total a pagar</span><span id="rev-total" class="font-extrabold text-sm text-[#ffc914]">$100</span></div>
+          <div class="flex justify-between gap-2 pt-2 border-t border-white/10"><span class="text-gray-400">Total a pagar</span><span id="rev-total" class="font-extrabold text-sm text-[#d4af37]">$100</span></div>
         </div>
 
         <form id="form-confirmar" class="space-y-2.5" novalidate>
-          <div id="banner-cliente-frecuente" class="hidden bg-[#ffc914]/10 border border-[#ffc914]/35 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <span class="text-[11px] text-[#ffd94a] truncate"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>¿Reservar como <strong id="nombre-frecuente"></strong>?</span>
-            <button type="button" data-accion="autocompletar" class="tactil shrink-0 px-2.5 py-1 rounded-lg bg-[#ffc914] text-black text-[10px] font-extrabold">Usar datos</button>
+          <div id="banner-cliente-frecuente" class="hidden bg-[#d4af37]/10 border border-[#d4af37]/35 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-[#f5d061] truncate"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>¿Reservar como <strong id="nombre-frecuente"></strong>?</span>
+            <button type="button" data-accion="autocompletar" class="tactil shrink-0 px-2.5 py-1 rounded-lg bg-[#d4af37] text-black text-[10px] font-extrabold">Usar datos</button>
           </div>
           <input type="text" id="inp-nombre" placeholder="Tu nombre completo *" aria-label="Tu nombre completo" autocomplete="name" maxlength="60" required
-            class="w-full bg-[#13151b] border border-[#232732] focus:border-[#ffc914] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
+            class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
           <input type="tel" id="inp-telefono" inputmode="tel" placeholder="Tu WhatsApp a 10 dígitos *" aria-label="Tu teléfono" autocomplete="tel" maxlength="18" required
-            class="w-full bg-[#13151b] border border-[#232732] focus:border-[#ffc914] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
+            class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
           <div>
             <span class="text-[10px] uppercase tracking-wider text-gray-400 block mb-1.5">Preferencia de estilo (opcional)</span>
             <div id="chips-estilo" class="flex flex-wrap gap-1.5"></div>
@@ -474,11 +440,11 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
             <i class="fa-solid fa-angles-right text-base"></i>
           </button>
           <div class="absolute inset-0 flex items-center justify-center pl-8 pointer-events-none">
-            <span id="txt-btn-confirmar" class="text-xs font-extrabold uppercase tracking-[0.16em] text-[#ffd94a]">Desliza para confirmar</span>
+            <span id="txt-btn-confirmar" class="text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5d061]">Desliza para confirmar</span>
           </div>
         </div>
-        <p class="text-center text-[10px] text-gray-500">Al confirmar aceptas el <button type="button" data-accion="privacidad" class="underline text-[#ffc914]">Aviso de Privacidad</button>.</p>
-        <p class="text-center text-[11px] text-gray-500">¿Dudas? Escríbenos por <a href="https://wa.me/522941399288" target="_blank" rel="noopener noreferrer" class="text-[#ffc914] underline">WhatsApp</a>.</p>
+        <p class="text-center text-[10px] text-gray-500">Al confirmar aceptas el <button type="button" data-accion="privacidad" class="underline text-[#d4af37]">Aviso de Privacidad</button>.</p>
+        <p class="text-center text-[11px] text-gray-500">¿Dudas? Escríbenos por <a href="https://wa.me/522941399288" target="_blank" rel="noopener noreferrer" class="text-[#d4af37] underline">WhatsApp</a>.</p>
       </div>
     </section>
 
@@ -491,32 +457,32 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
               <i class="fa-solid fa-circle-check"></i> <span id="tk-estado">Cita agendada</span>
             </span>
             <h2 class="font-editorial text-4xl font-bold text-white uppercase leading-none mt-2">
-              <span id="tk-titulo">¡LISTO,</span> <span id="tk-nombre-titulo" class="text-[#ffc914]">CLIENTE</span>!
+              <span id="tk-titulo">¡LISTO,</span> <span id="tk-nombre-titulo" class="text-[#d4af37]">CLIENTE</span>!
             </h2>
             <p id="tk-aviso" class="text-xs text-gray-400 mt-1"></p>
           </div>
 
           <div id="flip-pase" class="flip-contenedor mt-3">
             <div class="flip-inner">
-              <div class="flip-cara tarjeta-3d bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-4 space-y-3 shadow-xl cursor-pointer">
+              <div class="flip-cara tarjeta-3d bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-4 space-y-3 shadow-xl cursor-pointer">
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-full bg-black border border-[#ffc914]/80 overflow-hidden shrink-0">
+                    <div class="w-12 h-12 rounded-full bg-black border border-[#d4af37]/80 overflow-hidden shrink-0">
                       <img alt="Frank" class="foto-barbero w-full h-full object-cover object-[52%_24%]" />
                     </div>
                     <div>
-                      <span id="tk-codigo" class="text-[10px] font-mono font-extrabold text-[#ffc914] uppercase">BF-0000</span>
+                      <span id="tk-codigo" class="text-[10px] font-mono font-extrabold text-[#d4af37] uppercase">BF-0000</span>
                       <p id="tk-hora" class="text-xl font-extrabold text-white leading-tight">10:30 AM</p>
                       <p id="tk-fecha" class="text-[11px] text-gray-400">Hoy</p>
                     </div>
                   </div>
-                  <button type="button" data-accion="voltear" aria-label="Ver código QR" class="w-10 h-10 shrink-0 rounded-full bg-[#ffc914]/10 border border-[#ffc914]/30 text-[#ffc914] flex items-center justify-center text-sm tactil"><i class="fa-solid fa-qrcode"></i></button>
+                  <button type="button" data-accion="voltear" aria-label="Ver código QR" class="w-10 h-10 shrink-0 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#d4af37] flex items-center justify-center text-sm tactil"><i class="fa-solid fa-qrcode"></i></button>
                 </div>
                 <p id="tk-detalle" class="text-xs text-gray-300 bg-black/40 rounded-xl px-3 py-2">Corte Normal • $100</p>
                 <a id="tk-link-maps" href="https://maps.app.goo.gl/RjzhMD5dBtWUByg9A" target="_blank" rel="noopener noreferrer"
-                  class="flex items-center justify-between gap-2 text-[11px] text-gray-300 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 hover:border-[#ffc914]/50 transition tactil">
-                  <span class="truncate"><i class="fa-solid fa-location-dot text-[#ffc914] mr-1.5"></i><span id="tk-direccion">Barber Franks Barber Shop (Google Maps)</span></span>
-                  <span class="text-[#ffc914] font-bold shrink-0">Ver mapa →</span>
+                  class="flex items-center justify-between gap-2 text-[11px] text-gray-300 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 hover:border-[#d4af37]/50 transition tactil">
+                  <span class="truncate"><i class="fa-solid fa-location-dot text-[#d4af37] mr-1.5"></i><span id="tk-direccion">Barber Franks Barber Shop (Google Maps)</span></span>
+                  <span class="text-[#d4af37] font-bold shrink-0">Ver mapa →</span>
                 </a>
                 <a id="tk-link-wa" href="#" target="_blank" rel="noopener noreferrer"
                   class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 tactil">
@@ -524,30 +490,30 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
                 </a>
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" data-accion="calendario" class="py-2.5 px-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200 flex items-center justify-center gap-1.5 tactil">
-                    <i class="fa-regular fa-calendar-plus text-[#ffc914]"></i><span>Calendario</span>
+                    <i class="fa-regular fa-calendar-plus text-[#d4af37]"></i><span>Calendario</span>
                   </button>
                   <button type="button" data-accion="compartir" class="py-2.5 px-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200 flex items-center justify-center gap-1.5 tactil">
-                    <i class="fa-solid fa-share-nodes text-[#ffc914]"></i><span>Compartir pase</span>
+                    <i class="fa-solid fa-share-nodes text-[#d4af37]"></i><span>Compartir pase</span>
                   </button>
                 </div>
               </div>
 
-              <div data-accion="voltear" class="flip-reverso bg-[#13151b] border border-[#ffc914] rounded-3xl p-5 flex flex-col items-center justify-center text-center shadow-xl cursor-pointer">
-                <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#ffc914]">Pase Digital de Acceso</span>
+              <div data-accion="voltear" class="flip-reverso bg-[#13151b] border border-[#d4af37] rounded-3xl p-5 flex flex-col items-center justify-center text-center shadow-xl cursor-pointer">
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#d4af37]">Pase Digital de Acceso</span>
                 <div id="contenedor-qr" class="my-3 p-3 rounded-2xl bg-white shadow-inner"></div>
                 <p id="tk-codigo-qr" class="font-mono text-sm font-extrabold text-white tracking-widest">BF-0000</p>
                 <p class="text-[11px] text-gray-400 mt-1">Muestra este código al llegar con Frank</p>
-                <span class="mt-3 text-[10px] text-[#ffc914] font-bold uppercase tracking-wider"><i class="fa-solid fa-rotate mr-1"></i> Toca para volver al frente</span>
+                <span class="mt-3 text-[10px] text-[#d4af37] font-bold uppercase tracking-wider"><i class="fa-solid fa-rotate mr-1"></i> Toca para volver al frente</span>
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <div class="bg-gradient-to-r from-[#171a23] to-[#111319] border border-[#ffc914]/40 rounded-2xl p-3.5 mb-3">
+          <div class="bg-gradient-to-r from-[#171a23] to-[#111319] border border-[#d4af37]/40 rounded-2xl p-3.5 mb-3">
             <div class="flex items-center justify-between mb-2">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#ffc914] block">Programa de Lealtad</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#d4af37] block">Programa de Lealtad</span>
                 <p id="lealtad-texto-detalle" class="text-xs font-bold text-white mt-0.5">Junta 5 visitas y gana arreglo de barba o cejas</p>
               </div>
               <span id="lealtad-badge-premio" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold">¡Premio listo!</span>
@@ -557,7 +523,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
 
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Tus Citas Guardadas</h3>
-            <button type="button" data-accion="ir" data-paso="1" class="text-xs font-bold text-[#ffc914] tactil">+ Agendar otra</button>
+            <button type="button" data-accion="ir" data-paso="1" data-cortina="NUEVA CITA|ELIGE TU SERVICIO" class="text-xs font-bold text-[#d4af37] tactil">+ Agendar otra</button>
           </div>
           <div id="lista-mis-citas" class="space-y-2.5"></div>
         </div>
@@ -572,7 +538,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
       <div class="space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#ffc914]">Modo Barbero</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#d4af37]">Modo Barbero</span>
             <h2 class="font-editorial text-3xl font-bold text-white uppercase leading-none">Agenda de Frank</h2>
           </div>
           <button type="button" data-accion="ir" data-paso="0" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-gray-300 tactil">Salir</button>
@@ -580,7 +546,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
 
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-2.5 text-center"><span class="text-[9px] uppercase tracking-wider text-gray-400 block">Citas</span><strong id="adm-stat-citas" class="text-lg font-extrabold text-white">0</strong></div>
-          <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-2.5 text-center"><span class="text-[9px] uppercase tracking-wider text-gray-400 block">Estimado</span><strong id="adm-stat-ingresos" class="text-lg font-extrabold text-[#ffc914]">$0</strong></div>
+          <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-2.5 text-center"><span class="text-[9px] uppercase tracking-wider text-gray-400 block">Estimado</span><strong id="adm-stat-ingresos" class="text-lg font-extrabold text-[#d4af37]">$0</strong></div>
           <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-2.5 text-center"><span class="text-[9px] uppercase tracking-wider text-gray-400 block">Bloqueados</span><strong id="adm-stat-bloqueos" class="text-lg font-extrabold text-amber-400">0</strong></div>
         </div>
 
@@ -600,8 +566,8 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
 
         <form id="form-walkin" class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
           <span class="text-[11px] font-bold text-white block">Agregar cita</span>
-          <input type="text" id="adm-nombre" placeholder="Nombre del cliente" aria-label="Nombre del cliente" maxlength="60" class="w-full bg-black/40 border border-[#232732] focus:border-[#ffc914] rounded-xl px-3 py-2 text-base text-white outline-none" />
-          <input type="tel" id="adm-telefono" inputmode="tel" placeholder="Teléfono (opcional)" aria-label="Teléfono del cliente" maxlength="18" class="w-full bg-black/40 border border-[#232732] focus:border-[#ffc914] rounded-xl px-3 py-2 text-base text-white outline-none" />
+          <input type="text" id="adm-nombre" placeholder="Nombre del cliente" aria-label="Nombre del cliente" maxlength="60" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
+          <input type="tel" id="adm-telefono" inputmode="tel" placeholder="Teléfono (opcional)" aria-label="Teléfono del cliente" maxlength="18" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
           <div id="adm-servicios" class="flex flex-wrap gap-1.5"></div>
           <select id="adm-hora" aria-label="Hora de la cita" class="w-full bg-black border border-[#232732] rounded-xl px-3 py-2 text-base text-white outline-none"></select>
           <button type="submit" id="btn-walkin" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Guardar cita</button>
@@ -619,10 +585,10 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
 
     <!-- MODALES -->
     <div id="modal-overlay" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-5" role="dialog" aria-modal="true">
-      <div id="modal-login-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div id="modal-login-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
         <h3 class="font-editorial text-2xl font-bold text-white uppercase">Acceso para Frank</h3>
         <form id="form-login" class="space-y-2">
-          <input type="password" id="inp-clave" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required class="w-full bg-black/50 border border-[#232732] focus:border-[#ffc914] rounded-2xl px-4 py-3 text-base text-white outline-none" />
+          <input type="password" id="inp-clave" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required class="w-full bg-black/50 border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none" />
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" data-accion="cerrar" class="py-2.5 rounded-xl bg-white/5 text-xs font-bold text-gray-300">Cancelar</button>
             <button type="submit" id="btn-entrar" class="btn-dorado py-2.5 rounded-xl text-xs uppercase">Entrar</button>
@@ -630,7 +596,7 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
         </form>
       </div>
 
-      <div id="modal-confirmar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div id="modal-confirmar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
         <h3 id="conf-titulo" class="font-editorial text-2xl font-bold text-white uppercase"></h3>
         <p id="conf-texto" class="text-xs text-gray-300"></p>
         <div class="grid grid-cols-2 gap-2">
@@ -639,31 +605,31 @@ header button[id^="nav-"].text-\[\#ffc914\]{border-bottom-color:var(--dorado)}
         </div>
       </div>
 
-      <div id="modal-privacidad-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
+      <div id="modal-privacidad-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
         <h3 class="font-editorial text-2xl font-bold text-white uppercase text-center">Aviso de Privacidad</h3>
         <div class="text-left text-xs text-gray-300 space-y-2.5 leading-relaxed">
-          <p><strong class="text-[#ffc914]">Responsable:</strong> <span id="priv-responsable"></span>, con domicilio en <span id="priv-domicilio"></span>.</p>
-          <p><strong class="text-[#ffc914]">Datos que pedimos:</strong> tu nombre y tu teléfono de WhatsApp, además de la fecha, hora y servicio de tu cita. No pedimos datos sensibles.</p>
-          <p><strong class="text-[#ffc914]">Para qué los usamos:</strong> apartar y administrar tu cita, avisarte o recordártela por WhatsApp y llevar tu tarjeta de cliente frecuente.</p>
-          <p><strong class="text-[#ffc914]">Con quién:</strong> no vendemos ni compartimos tus datos. Se guardan en servicios de internet que usamos para operar esta página.</p>
-          <p><strong class="text-[#ffc914]">Tus derechos:</strong> puedes pedir acceder a tus datos, corregirlos, borrarlos u oponerte a su uso (derechos ARCO) escribiendo por <a id="priv-wa" href="#" target="_blank" rel="noopener noreferrer" class="underline text-[#ffc914]">WhatsApp</a>.</p>
-          <p><strong class="text-[#ffc914]">Cambios:</strong> si este aviso cambia, lo publicaremos en esta misma página. Última actualización: diciembre de 2026.</p>
+          <p><strong class="text-[#d4af37]">Responsable:</strong> <span id="priv-responsable"></span>, con domicilio en <span id="priv-domicilio"></span>.</p>
+          <p><strong class="text-[#d4af37]">Datos que pedimos:</strong> tu nombre y tu teléfono de WhatsApp, además de la fecha, hora y servicio de tu cita. No pedimos datos sensibles.</p>
+          <p><strong class="text-[#d4af37]">Para qué los usamos:</strong> apartar y administrar tu cita, avisarte o recordártela por WhatsApp y llevar tu tarjeta de cliente frecuente.</p>
+          <p><strong class="text-[#d4af37]">Con quién:</strong> no vendemos ni compartimos tus datos. Se guardan en servicios de internet que usamos para operar esta página.</p>
+          <p><strong class="text-[#d4af37]">Tus derechos:</strong> puedes pedir acceder a tus datos, corregirlos, borrarlos u oponerte a su uso (derechos ARCO) escribiendo por <a id="priv-wa" href="#" target="_blank" rel="noopener noreferrer" class="underline text-[#d4af37]">WhatsApp</a>.</p>
+          <p><strong class="text-[#d4af37]">Cambios:</strong> si este aviso cambia, lo publicaremos en esta misma página. Última actualización: diciembre de 2026.</p>
         </div>
         <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Entendido</button>
       </div>
 
-      <div id="modal-galeria-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
+      <div id="modal-galeria-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 space-y-3 shadow-2xl caja-scroll">
         <h3 class="font-editorial text-2xl font-bold text-white uppercase text-center">Galería de Cortes</h3>
         <div id="galeria-fotos" class="galeria-grid"></div>
         <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Cerrar</button>
       </div>
 
-      <div id="modal-instalar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#ffc914]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
-        <div class="w-12 h-12 rounded-full bg-black border border-[#ffc914] overflow-hidden mx-auto"><img alt="Icono" class="logo-marca w-full h-full object-cover" /></div>
+      <div id="modal-instalar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+        <div class="w-12 h-12 rounded-full bg-black border border-[#d4af37] overflow-hidden mx-auto"><img alt="Icono" class="logo-marca w-full h-full object-cover" /></div>
         <h3 class="font-editorial text-2xl font-bold text-white uppercase">Guárdala en tu Celular</h3>
         <div class="text-left text-xs text-gray-300 space-y-2 bg-black/40 rounded-2xl p-3">
-          <p><strong class="text-[#ffc914]">En iPhone (Safari):</strong> Toca el ícono de <strong>Compartir</strong> abajo y elige <em>"Agregar a inicio"</em>.</p>
-          <p><strong class="text-[#ffc914]">En Android (Chrome):</strong> Toca los <strong>3 puntos</strong> arriba y elige <em>"Agregar a la pantalla principal"</em>.</p>
+          <p><strong class="text-[#d4af37]">En iPhone (Safari):</strong> Toca el ícono de <strong>Compartir</strong> abajo y elige <em>"Agregar a inicio"</em>.</p>
+          <p><strong class="text-[#d4af37]">En Android (Chrome):</strong> Toca los <strong>3 puntos</strong> arriba y elige <em>"Agregar a la pantalla principal"</em>.</p>
         </div>
         <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Entendido</button>
       </div>
@@ -895,7 +861,7 @@ function irAPaso(num, cortina) {
     document.querySelectorAll('.vista-paso').forEach((s) => s.classList.toggle('activa', s.id === `paso-${num}`));
     $('barra-progreso-top').style.width = ['15%', '40%', '68%', '90%', '100%', '100%'][num];
     [['nav-inicio', num === 0], ['nav-reservar', num >= 1 && num <= 3], ['nav-citas', num === 4]].forEach(([id, on]) => {
-      $(id).classList.toggle('text-[#ffc914]', on);
+      $(id).classList.toggle('text-[#d4af37]', on);
       $(id).classList.toggle('text-gray-400', !on);
       if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
     });
@@ -953,14 +919,14 @@ function renderServicios() {
   $('lista-servicios').innerHTML = CONFIG.servicios.map((s) => {
     const on = estado.servicios.includes(s.id);
     return `<button type="button" data-accion="servicio" data-id="${s.id}" aria-pressed="${on}"
-      class="tactil w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${on ? 'bg-[#ffc914]/15 border-[#ffc914] shadow-md' : 'bg-[#13151b] border-[#232732] hover:border-white/20'}">
+      class="tactil w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${on ? 'bg-[#d4af37]/15 border-[#d4af37] shadow-md' : 'bg-[#13151b] border-[#232732] hover:border-white/20'}">
       <span class="min-w-0 block">
-        <span class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-white">${s.nombre}</span>${s.tag ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#ffc914] text-black">${s.tag}</span>` : ''}</span>
+        <span class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-white">${s.nombre}</span>${s.tag ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#d4af37] text-black">${s.tag}</span>` : ''}</span>
         <span class="block text-[11px] text-gray-400 mt-0.5">${s.desc}</span>
       </span>
       <span class="shrink-0 flex items-center gap-2.5">
-        <span class="text-right block"><span class="font-extrabold text-sm text-[#ffc914] block">$${s.precio}</span><span class="text-[10px] text-gray-500">${s.min} min</span></span>
-        <span class="w-6 h-6 rounded-full flex items-center justify-center border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black' : 'border-white/20 text-transparent'}"><i class="fa-solid fa-check text-[10px]"></i></span>
+        <span class="text-right block"><span class="font-extrabold text-sm text-[#d4af37] block">$${s.precio}</span><span class="text-[10px] text-gray-500">${s.min} min</span></span>
+        <span class="w-6 h-6 rounded-full flex items-center justify-center border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black' : 'border-white/20 text-transparent'}"><i class="fa-solid fa-check text-[10px]"></i></span>
       </span></button>`;
   }).join('');
   const n = elegidos().length;
@@ -978,7 +944,7 @@ function htmlDias(seleccion, accion, bloquearDescanso) {
   return Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
     const iso = sumarDias(hoy, i), d = fechaObj(iso), sel = iso === seleccion, off = bloquearDescanso && descansa(iso);
     return `<button type="button" data-accion="${accion}" data-fecha="${iso}" aria-pressed="${sel}" aria-label="${fechaLegible(iso)}" ${off ? 'disabled' : ''}
-      class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#ffc914] border-[#ffc914] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
+      class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#d4af37] border-[#d4af37] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
       <span class="text-[9px] tracking-wider ${sel ? 'text-black/75' : 'text-gray-500'}">${i === 0 ? 'HOY' : DIAS[d.getDay()]}</span>
       <span class="text-base font-extrabold mt-0.5">${d.getDate()}</span></button>`;
   }).join('');
@@ -1001,7 +967,7 @@ function renderHoras() {
     const ok = disponible(estado.fecha, h, min, ocup), sel = estado.hora === h;
     if (estado.soloLibres && !ok) return;
     grupos[aMin(h) < 720 ? 0 : 1] += `<button type="button" data-accion="hora" data-hora="${h}" ${ok ? '' : 'disabled'} aria-pressed="${sel}"
-      class="tactil py-2.5 rounded-xl border text-xs font-extrabold ${!ok ? 'bg-white/[0.02] border-white/5 text-gray-600 line-through cursor-not-allowed' : sel ? 'bg-[#ffc914] border-[#ffc914] text-black shadow-md' : 'bg-[#13151b] border-[#232732] text-white hover:border-[#ffc914]/60'}">${hora12(h)}</button>`;
+      class="tactil py-2.5 rounded-xl border text-xs font-extrabold ${!ok ? 'bg-white/[0.02] border-white/5 text-gray-600 line-through cursor-not-allowed' : sel ? 'bg-[#d4af37] border-[#d4af37] text-black shadow-md' : 'bg-[#13151b] border-[#232732] text-white hover:border-[#d4af37]/60'}">${hora12(h)}</button>`;
   });
   const vacio = (t) => `<p class="col-span-3 text-[11px] text-gray-500">Sin turnos libres en la ${t}</p>`;
   $('horas-manana').innerHTML = grupos[0] || vacio('mañana');
@@ -1022,7 +988,7 @@ function renderRevision() {
   $('rev-total').textContent = `$${total()}`;
   $('chips-estilo').innerHTML = CONFIG.estilos.map((e) => {
     const on = estado.estilos.includes(e);
-    return `<button type="button" data-accion="estilo" data-estilo="${e}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${e}</button>`;
+    return `<button type="button" data-accion="estilo" data-estilo="${e}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${e}</button>`;
   }).join('');
   const p = leer(CLIENTE_KEY, null);
   const mostrar = !!(p && p.nombre && !$('inp-nombre').value.trim());
@@ -1109,9 +1075,9 @@ function renderCitas() {
   }
   const v = vigentes();
   $('lista-mis-citas').innerHTML = v.length ? v.map((x) => `
-    <div class="bg-[#13151b] border ${c && x.id === c.id ? 'border-[#ffc914]/60' : 'border-[#232732]'} rounded-2xl p-3 flex items-center justify-between gap-2">
+    <div class="bg-[#13151b] border ${c && x.id === c.id ? 'border-[#d4af37]/60' : 'border-[#232732]'} rounded-2xl p-3 flex items-center justify-between gap-2">
       <button type="button" data-accion="ver-pase" data-id="${esc(x.id)}" class="min-w-0 text-left flex-1">
-        <span class="text-[10px] font-mono font-bold text-[#ffc914] block">${esc(x.codigo)} • ${hora12(x.hora)}</span>
+        <span class="text-[10px] font-mono font-bold text-[#d4af37] block">${esc(x.codigo)} • ${hora12(x.hora)}</span>
         <span class="text-xs font-bold text-white block truncate">${fechaLegible(x.fecha)}</span>
         <span class="text-[11px] text-gray-400 block truncate">${esc(x.servicios.join(' + '))} • $${Number(x.total)}</span>
       </button>
@@ -1133,10 +1099,10 @@ function renderLealtad() {
   const premio = visitas > 0 && visitas % meta === 0;
   const sellos = premio ? meta : visitas % meta;
   $('lealtad-resumen-inicio').textContent = premio ? '¡Tienes un premio por reclamar!' : `${sellos} / ${meta} visitas para premio`;
-  $('lealtad-sellos-inicio').innerHTML = Array.from({ length: meta }, (_, i) => `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px] border ${i < sellos ? 'bg-[#ffc914] border-[#ffc914] text-black' : 'border-white/20 text-gray-600'}"><i class="fa-solid fa-scissors"></i></span>`).join('');
+  $('lealtad-sellos-inicio').innerHTML = Array.from({ length: meta }, (_, i) => `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px] border ${i < sellos ? 'bg-[#d4af37] border-[#d4af37] text-black' : 'border-white/20 text-gray-600'}"><i class="fa-solid fa-scissors"></i></span>`).join('');
   $('lealtad-badge-premio').classList.toggle('hidden', !premio);
   $('lealtad-texto-detalle').textContent = premio ? '¡Felicidades! Reclama tu arreglo de barba o cejas gratis con Frank.' : `Llevas ${sellos} de ${meta} visitas. Junta ${meta} y gana arreglo de barba o cejas.`;
-  $('lealtad-sellos-detalle').innerHTML = Array.from({ length: meta }, (_, i) => `<div class="h-11 rounded-xl border flex flex-col items-center justify-center ${i < sellos ? 'bg-[#ffc914]/20 border-[#ffc914] text-[#ffd94a]' : 'bg-black/40 border-white/10 text-gray-600'}"><i class="fa-solid ${i === meta - 1 ? 'fa-crown' : 'fa-scissors'} text-xs"></i><span class="text-[9px] font-bold mt-0.5">${i === meta - 1 ? 'PREMIO' : `#${i + 1}`}</span></div>`).join('');
+  $('lealtad-sellos-detalle').innerHTML = Array.from({ length: meta }, (_, i) => `<div class="h-11 rounded-xl border flex flex-col items-center justify-center ${i < sellos ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#f5d061]' : 'bg-black/40 border-white/10 text-gray-600'}"><i class="fa-solid ${i === meta - 1 ? 'fa-crown' : 'fa-scissors'} text-xs"></i><span class="text-[9px] font-bold mt-0.5">${i === meta - 1 ? 'PREMIO' : `#${i + 1}`}</span></div>`).join('');
 }
 
 async function cancelarCita(id) {
@@ -1212,7 +1178,7 @@ function renderAdmin() {
   $('adm-stat-ingresos').textContent = `$${citas.reduce((a, c) => a + (Number(c.total) || 0), 0)}`;
   $('adm-stat-bloqueos').textContent = bloqueos.size;
   $('adm-grid-horas').innerHTML = turnosDelDia().map((h) => `<button type="button" data-accion="bloqueo" data-hora="${h}" ${conCita.has(h) ? 'disabled' : ''} aria-pressed="${bloqueos.has(h)}"
-    class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#ffc914]'}">${hora12(h).replace(' ', '')}</button>`).join('');
+    class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#d4af37]'}">${hora12(h).replace(' ', '')}</button>`).join('');
   const hayLibres = turnosDelDia().some((h) => !conCita.has(h) && !bloqueos.has(h));
   $('btn-bloquear-dia').textContent = hayLibres ? 'Cerrar día completo' : 'Reabrir día';
   renderFormAdmin();
@@ -1223,7 +1189,7 @@ function renderAdmin() {
     const recordatorio = `Hola ${c.cliente}, te recordamos tu cita en Barber Franks el ${fechaLegible(c.fecha)} a las ${hora12(c.hora)}. Si no puedes asistir, avísanos por favor.`;
     return `<div class="bg-[#13151b] border ${vino ? 'border-emerald-500/40' : 'border-[#232732]'} rounded-2xl p-3 space-y-2">
       <div class="min-w-0">
-        <span class="text-[10px] font-extrabold text-[#ffc914]">${hora12(c.hora)} • ${esc(c.codigo)} • ${Number(c.duracion)} min</span>
+        <span class="text-[10px] font-extrabold text-[#d4af37]">${hora12(c.hora)} • ${esc(c.codigo)} • ${Number(c.duracion)} min</span>
         <p class="text-xs font-bold text-white break-words">${esc(c.cliente)}</p>
         <p class="text-[11px] text-gray-400 break-words">${esc(textoServicio(c))} • $${Number(c.total)}</p>
         <p class="text-[11px] text-gray-400">${esc(c.telefono || 'Sin teléfono')}</p>
@@ -1242,7 +1208,7 @@ function renderFormAdmin() {
   const sel = CONFIG.servicios.filter((s) => estado.serviciosAdmin.includes(s.id));
   $('adm-servicios').innerHTML = CONFIG.servicios.map((s) => {
     const on = estado.serviciosAdmin.includes(s.id);
-    return `<button type="button" data-accion="servicio-admin" data-id="${s.id}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${s.nombre}</button>`;
+    return `<button type="button" data-accion="servicio-admin" data-id="${s.id}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${s.nombre}</button>`;
   }).join('');
   const min = sel.reduce((a, s) => a + s.min, 0);
   const ocup = ocupadosDe(f);
@@ -1328,7 +1294,7 @@ function preguntar(titulo, texto, si) {
 }
 function notificar(msg, tipo = 'ok') {
   const el = document.createElement('div');
-  el.className = `px-4 py-2 rounded-2xl text-xs font-bold text-center shadow-xl border ${tipo === 'err' ? 'bg-red-950/95 border-red-500/50 text-red-200' : 'bg-[#151821]/95 border-[#ffc914]/50 text-[#ffd94a]'}`;
+  el.className = `px-4 py-2 rounded-2xl text-xs font-bold text-center shadow-xl border ${tipo === 'err' ? 'bg-red-950/95 border-red-500/50 text-red-200' : 'bg-[#151821]/95 border-[#d4af37]/50 text-[#f5d061]'}`;
   el.textContent = msg;
   $('toasts').replaceChildren(el);
   setTimeout(() => el.remove(), 3200);
@@ -1402,7 +1368,7 @@ function lanzarConfeti() {
   if (sinMovimiento()) return;
   const cv = $('canvas-fondo');
   cv.width = cv.clientWidth; cv.height = cv.clientHeight;
-  const tonos = ['#ffd94a', '#ffc914', '#ffffff', '#b8860b'];
+  const tonos = ['#f5d061', '#d4af37', '#ffffff', '#b8860b'];
   for (let i = 0; i < 60; i++) confeti.push({ x: cv.width / 2 + (Math.random() - 0.5) * 90, y: cv.height * 0.3, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 2, s: Math.random() * 4 + 2.5, c: tonos[i % 4], vida: 95 });
   if (animando) return;
   animando = true;
@@ -1418,7 +1384,7 @@ function lanzarConfeti() {
 
 /* ---------- imágenes (con logo de respaldo por si falta el archivo) ---------- */
 const LOGO_RESPALDO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#ffc914"/><circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-width="5"/><text x="200" y="190" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">BARBER</text><text x="200" y="240" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">FRANKS</text></svg>');
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#d4af37"/><circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-width="5"/><text x="200" y="190" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">BARBER</text><text x="200" y="240" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">FRANKS</text></svg>');
 function cargarImagen(img, rutas, i = 0) {
   if (i >= rutas.length) { img.onerror = null; img.src = LOGO_RESPALDO; return; }
   img.onerror = () => cargarImagen(img, rutas, i + 1);
@@ -1500,7 +1466,7 @@ function arrancar() {
   if (/^https?:\/\//.test(CONFIG.domicilioAviso)) {
     const a = document.createElement('a');
     a.href = CONFIG.domicilioAviso; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.className = 'underline text-[#ffc914]'; a.textContent = 'esta ubicación en Google Maps';
+    a.className = 'underline text-[#d4af37]'; a.textContent = 'esta ubicación en Google Maps';
     $('priv-domicilio').replaceChildren(a);
   } else $('priv-domicilio').textContent = CONFIG.domicilioAviso;
   $('priv-wa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Hola, quiero ejercer mis derechos sobre mis datos personales')}`;
@@ -1521,7 +1487,7 @@ function arrancar() {
   let quitada = false;
   const quitarCarga = () => {
     if (quitada) return; quitada = true;
-    const resto = Math.max(0, 500 - (Date.now() - inicioCarga));
+    const resto = Math.max(0, 1400 - (Date.now() - inicioCarga));
     setTimeout(() => {
       $('pantalla-carga').querySelector('.lleno').classList.add('listo');
       setTimeout(() => { $('pantalla-carga').classList.add('fuera'); setTimeout(() => $('pantalla-carga').remove(), 700); }, 450);
