@@ -130,6 +130,13 @@
     }
     .slider-confirmar { overflow:hidden; }
     @keyframes giroBorde { to { --ang:360deg; } }
+    .logo-anillo { position:absolute; inset:-7px; border-radius:50%; padding:3px; pointer-events:none;
+      background:conic-gradient(from var(--ang), transparent 0deg, transparent 200deg, rgba(245,208,97,.85) 290deg, #fffbe6 340deg, transparent 360deg);
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+      mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      animation:giroBorde 4s linear infinite; }
+    .logo-flota { animation:flota 4.5s ease-in-out infinite; }
+    @keyframes flota { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
     @keyframes reflejo { 0% { transform:translateX(-160%) skewX(-18deg); } 55%, 100% { transform:translateX(420%) skewX(-18deg); } }
     @keyframes brillo { 0%, 100% { box-shadow:0 0 6px rgba(245,208,97,.30); } 50% { box-shadow:0 0 18px rgba(245,208,97,.65); } }
     .slider-perilla { animation:pulsoPerilla 1.8s ease-in-out infinite; }
@@ -230,9 +237,10 @@
           <span id="estado-vivo-barber">Consultando agenda…</span>
         </div>
 
-        <div data-accion="logo" class="tarjeta-3d relative w-40 h-40 mx-auto my-4 rounded-full cursor-pointer">
+        <div data-accion="logo" data-inclina="18" class="tarjeta-3d relative w-40 h-40 mx-auto my-4 rounded-full cursor-pointer" style="touch-action:pan-y">
+          <span class="logo-anillo" aria-hidden="true"></span>
           <div class="absolute inset-0 rounded-full bg-[#d4af37]/20 blur-2xl"></div>
-          <div class="relative w-full h-full rounded-full bg-black border-2 border-[#d4af37] overflow-hidden shadow-2xl">
+          <div class="logo-flota relative w-full h-full rounded-full bg-black border-2 border-[#d4af37] overflow-hidden shadow-2xl">
             <img alt="Barber Franks Logo" class="logo-marca w-full h-full object-cover" />
           </div>
         </div>
@@ -250,14 +258,6 @@
           <div id="lealtad-sellos-inicio" class="flex items-center gap-1"></div>
         </button>
 
-        <div class="flex items-center justify-center gap-2 mt-2.5">
-          <button type="button" data-accion="ir" data-paso="1" class="tactil px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-gray-300 hover:border-[#d4af37]/50">
-            <i class="fa-solid fa-scissors text-[#d4af37] mr-1"></i> Cita a $100
-          </button>
-          <button type="button" data-accion="ir" data-paso="2" class="tactil px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-gray-300 hover:border-[#d4af37]/50">
-            <i class="fa-regular fa-clock text-[#d4af37] mr-1"></i> Ver turnos
-          </button>
-        </div>
       </div>
 
       <div class="space-y-3 mt-4">
@@ -293,7 +293,6 @@
           </button>
         </div>
         <div class="flex items-center justify-center gap-3 text-[10px] text-gray-500">
-          <button type="button" id="btn-galeria" data-accion="galeria" class="hidden hover:text-[#d4af37] transition"><i class="fa-regular fa-images text-[#d4af37]"></i> Galería de cortes</button>
           <button type="button" data-accion="privacidad" class="hover:text-[#d4af37] transition underline">Aviso de privacidad</button>
         </div>
       </div>
@@ -1351,13 +1350,16 @@ function iniciarSwipe() {
 function iniciarTarjetas3D() {
   if (sinMovimiento()) return;
   document.querySelectorAll('.tarjeta-3d').forEach((card) => {
-    card.addEventListener('mousemove', (e) => {
+    const fuerza = Number(card.dataset.inclina) || 8;
+    const soltar = () => { card.style.transform = ''; card.classList.remove('tocando'); };
+    card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       card.style.setProperty('--mx', `${x * 100}%`);
       card.style.setProperty('--my', `${y * 100}%`);
-      card.style.transform = `perspective(500px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 8}deg)`;
+      card.style.transform = `perspective(500px) rotateX(${(0.5 - y) * fuerza}deg) rotateY(${(x - 0.5) * fuerza}deg)`;
+      if (e.pointerType !== 'mouse') card.classList.add('tocando');
     });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach((ev) => card.addEventListener(ev, soltar));
   });
 }
 
@@ -1475,7 +1477,6 @@ function arrancar() {
     c.firstElementChild.innerHTML = fotos + fotos;   /* se repite para que el giro no tenga saltos */
     c.firstElementChild.style.setProperty('--dur', `${CONFIG.galeria.length * 6}s`);
     c.classList.remove('hidden');
-    $('btn-galeria').classList.remove('hidden');
     $('galeria-fotos').innerHTML = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" loading="lazy" />`).join('');
   }
   iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D();
