@@ -233,6 +233,13 @@
     #paso-0 .grid a:hover, [data-accion="calendario"]:hover, [data-accion="compartir"]:hover { transform:translateY(-2px); border-color:rgba(212,175,55,.7); }
   }
   .app-shell .btn-dorado:not(:disabled):active { transform:translateY(3px); box-shadow:0 1px 0 #8a6d17, 0 4px 10px rgba(0,0,0,.4); filter:none; }
+  [data-accion="copiar-codigo"] { border-bottom:1px dashed rgba(212,175,55,.6); }
+  @keyframes pulso { 0%,100% { opacity:.45; } 50% { opacity:.9; } }
+  #horas-manana.cargando button, #horas-tarde.cargando button { animation:pulso 1.2s ease-in-out infinite; }
+  @media (hover:hover) {
+    .btn-dorado::before, #paso-0 .grid a::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s ease; background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35), transparent 70%); }
+    .btn-dorado:not(:disabled):hover::before, #paso-0 .grid a:hover::before { opacity:1; }
+  }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BarberShop", "name": "Barber Franks Barber Shop", "url": "https://barber-franks2.vercel.app/", "image": "https://barber-franks2.vercel.app/og.jpg", "telephone": "+522941399288", "openingHours": "Mo-Su 07:00-20:00", "hasMap": "https://maps.app.goo.gl/RjzhMD5dBtWUByg9A"}</script>
 </head>
@@ -522,7 +529,7 @@
                       <img alt="Frank" class="foto-barbero w-full h-full object-cover object-[52%_24%]" />
                     </div>
                     <div>
-                      <span id="tk-codigo" class="text-[10px] font-mono font-extrabold text-[#d4af37] uppercase">BF-0000</span>
+                      <span id="tk-codigo" data-accion="copiar-codigo" title="Toca para copiar" class="text-[10px] font-mono font-extrabold text-[#d4af37] uppercase">BF-0000</span>
                       <p id="tk-hora" class="text-xl font-extrabold text-white leading-tight">10:30 AM</p>
                       <p id="tk-fecha" class="text-[11px] text-gray-400">Hoy</p>
                     </div>

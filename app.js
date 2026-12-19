@@ -84,6 +84,15 @@ function entradaEscalonada(num) {
   const sec = $(`paso-${num}`);
   const hijos = [...sec.querySelectorAll(num === 0 ? ':scope > div:first-child > *, :scope > div:last-child > *' : ':scope > div:first-child > *')];
   hijos.forEach((h, i) => h.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 8) * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  /* los sellos se "estampan" uno por uno */
+  if (num === 0 || num === 4) {
+    document.querySelectorAll(num === 4 ? '#lealtad-sellos-detalle > div' : '#lealtad-sellos-inicio > span').forEach((s, i) => {
+      const lleno = /bg-\[#d4af37\]/.test(s.className);
+      s.animate(lleno
+        ? [{ transform: 'scale(2.2) rotate(-25deg)', opacity: 0 }, { transform: 'scale(.9) rotate(4deg)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }]
+        : [{ opacity: 0 }, { opacity: 1 }], { duration: lleno ? 520 : 300, delay: 350 + i * 110, easing: 'ease-out', fill: 'backwards' });
+    });
+  }
 }
 function iniciarOndas() {
   if (sinMovimiento()) return;
@@ -97,6 +106,40 @@ function iniciarOndas() {
     o.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
     b.appendChild(o);
     setTimeout(() => o.remove(), 600);
+  }, { passive: true });
+}
+
+const animaciones = new WeakMap();
+function animarNumero(el, valor, prefijo = '') {
+  const desde = Number(String(el.textContent).replace(/[^\d.-]/g, '')) || 0;
+  cancelAnimationFrame(animaciones.get(el));
+  if (sinMovimiento() || desde === valor) { el.textContent = prefijo + valor; return; }
+  const t0 = performance.now(), dur = 500;
+  const paso = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = prefijo + Math.round(desde + (valor - desde) * e);
+    if (k < 1) animaciones.set(el, requestAnimationFrame(paso));
+  };
+  animaciones.set(el, requestAnimationFrame(paso));
+}
+function cuentaRegresiva(c) {
+  const a = ahora();
+  const dias = Math.round((fechaObj(c.fecha) - fechaObj(a.fecha)) / 86400000);
+  const min = dias * 1440 + aMin(c.hora) - a.min;
+  if (min <= 0) return '¡Es ahora! Pasa con Frank';
+  if (min < 60) return `Faltan ${min} min`;
+  if (min < 1440) return `Faltan ${Math.floor(min / 60)} h ${min % 60} min`;
+  return dias === 1 ? 'Es mañana' : `Faltan ${dias} días`;
+}
+function iniciarLuz() {
+  if (sinMovimiento()) return;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = e.target.closest?.('.btn-dorado, #paso-0 .grid a');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    b.style.setProperty('--my', `${e.clientY - r.top}px`);
   }, { passive: true });
 }
 
@@ -400,6 +443,7 @@ function renderHoras() {
   const vacio = (t) => `<p class="col-span-3 text-[11px] text-gray-500">Sin turnos libres en la ${t}</p>`;
   $('horas-manana').innerHTML = grupos[0] || vacio('mañana');
   $('horas-tarde').innerHTML = grupos[1] || vacio('tarde');
+  ['horas-manana', 'horas-tarde'].forEach((id) => $(id).classList.toggle('cargando', !estado.listo && !estado.falloNube));
   $('btn-paso2-continuar').disabled = !estado.hora;
   $('pie-seleccion-hora').textContent = estado.falloNube ? 'Sin conexión. Escríbenos por WhatsApp.'
     : !estado.listo ? 'Consultando horarios…'
@@ -413,7 +457,7 @@ function renderRevision() {
   $('rev-fecha-larga').textContent = fechaLegible(estado.fecha);
   $('rev-servicios').textContent = elegidos().map((s) => s.nombre).join(' + ');
   $('rev-duracion').textContent = `${duracion()} min`;
-  $('rev-total').textContent = `$${total()}`;
+  animarNumero($('rev-total'), total(), '$');
   $('chips-estilo').innerHTML = CONFIG.estilos.map((e) => {
     const on = estado.estilos.includes(e);
     return `<button type="button" data-accion="estilo" data-estilo="${e}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${e}</button>`;
@@ -491,7 +535,7 @@ function renderCitas() {
   if (c) {
     $('tk-estado').textContent = 'Cita agendada';
     $('tk-titulo').textContent = '¡LISTO,';
-    $('tk-aviso').textContent = 'Toca el ícono QR para ver tu pase.';
+    $('tk-aviso').textContent = `${cuentaRegresiva(c)}. Toca el ícono QR para ver tu pase.`;
     $('tk-nombre-titulo').textContent = c.cliente.split(' ')[0].toUpperCase();
     $('tk-codigo').textContent = $('tk-codigo-qr').textContent = c.codigo;
     $('tk-hora').textContent = hora12(c.hora);
@@ -602,9 +646,9 @@ function renderAdmin() {
   const delDia = estado.ocupados.filter((o) => o.fecha === f);
   const bloqueos = new Set(delDia.filter((o) => o.tipo === 'bloqueo').map((o) => o.hora));
   const conCita = new Set(delDia.filter((o) => o.tipo !== 'bloqueo').map((o) => o.hora));
-  $('adm-stat-citas').textContent = citas.length;
-  $('adm-stat-ingresos').textContent = `$${citas.reduce((a, c) => a + (Number(c.total) || 0), 0)}`;
-  $('adm-stat-bloqueos').textContent = bloqueos.size;
+  animarNumero($('adm-stat-citas'), citas.length);
+  animarNumero($('adm-stat-ingresos'), citas.reduce((a, c) => a + (Number(c.total) || 0), 0), '$');
+  animarNumero($('adm-stat-bloqueos'), bloqueos.size);
   $('adm-grid-horas').innerHTML = turnosDelDia().map((h) => `<button type="button" data-accion="bloqueo" data-hora="${h}" ${conCita.has(h) ? 'disabled' : ''} aria-pressed="${bloqueos.has(h)}"
     class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#d4af37]'}">${hora12(h).replace(' ', '')}</button>`).join('');
   const hayLibres = turnosDelDia().some((h) => !conCita.has(h) && !bloqueos.has(h));
@@ -864,7 +908,16 @@ const ACCIONES = {
     vibrar(); renderServicios();
   },
   dia: (el) => { estado.fecha = el.dataset.fecha; estado.fechaElegida = true; estado.hora = ''; vibrar(); renderDias(); renderHoras(); $('carrusel-dias').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); },
-  hora: (el) => { estado.hora = el.dataset.hora; vibrar(); renderHoras(); },
+  hora: (el) => {
+    estado.hora = el.dataset.hora; vibrar(); renderHoras();
+    const sig = $('btn-paso2-continuar');
+    sig.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
+    if (!sinMovimiento()) sig.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 380, delay: 150 });
+  },
+  'copiar-codigo': async (el) => {
+    vibrar();
+    try { await navigator.clipboard.writeText(el.textContent.trim()); notificar('Código copiado.'); } catch (_) { notificar('No se pudo copiar.', 'err'); }
+  },
   'solo-libres': (el) => {
     estado.soloLibres = !estado.soloLibres;
     el.setAttribute('aria-pressed', estado.soloLibres);
@@ -910,6 +963,7 @@ const ACCIONES = {
 
 function arrancar() {
   document.addEventListener('click', (e) => {
+    if (e.target.id === 'modal-overlay') return cerrarModales(false);
     const el = e.target.closest('[data-accion]');
     if (el && !el.disabled) { ACCIONES[el.dataset.accion]?.(el); pop(el); }
   });
@@ -943,7 +997,7 @@ function arrancar() {
     c.classList.remove('hidden');
     $('galeria-fotos').innerHTML = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" loading="lazy" />`).join('');
   }
-  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D(); iniciarOndas();
+  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D(); iniciarOndas(); iniciarLuz();
   renderServicios();
   refrescar();
   /* Pantalla de carga: se quita al conocer la agenda (mínimo 1.4 s, máximo 5 s) */
