@@ -240,6 +240,14 @@
     .btn-dorado::before, #paso-0 .grid a::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s ease; background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35), transparent 70%); }
     .btn-dorado:not(:disabled):hover::before, #paso-0 .grid a:hover::before { opacity:1; }
   }
+  [data-accion="foto"] { cursor:zoom-in; }
+  #lightbox { position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.94); display:flex; align-items:center; justify-content:center; animation:velo .2s ease; }
+  #lightbox.hidden { display:none; }
+  #lb-img { max-width:92vw; max-height:80dvh; object-fit:contain; border-radius:10px; }
+  .lb-btn { position:absolute; width:44px; height:44px; border-radius:50%; color:#fff; font-size:22px; line-height:1; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; }
+  .lb-btn:hover { background:rgba(212,175,55,.3); }
+  .lb-x { top:max(16px, env(safe-area-inset-top)); right:16px; } .lb-prev { left:12px; } .lb-next { right:12px; }
+  #lb-cont { position:absolute; bottom:max(24px, env(safe-area-inset-bottom)); color:#bbb; font-size:13px; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BarberShop", "name": "Barber Franks Barber Shop", "url": "https://barber-franks2.vercel.app/", "image": "https://barber-franks2.vercel.app/og.jpg", "telephone": "+522941399288", "openingHours": "Mo-Su 07:00-20:00", "hasMap": "https://maps.app.goo.gl/RjzhMD5dBtWUByg9A"}</script>
 </head>
@@ -371,7 +379,7 @@
           <span class="text-[11px] font-bold text-[#d4af37] px-2.5 py-1 rounded-full bg-[#d4af37]/10">Paso 1/3</span>
         </div>
         <h2 class="font-editorial text-3xl font-bold text-white uppercase mt-4 mb-3">Elige tu Servicio</h2>
-        <p class="text-[11px] text-gray-400 mb-3">Aparta tu lugar con Frank. Mira algunos de sus trabajos:</p>
+        <p class="text-[11px] text-gray-400 mb-3">Aparta tu lugar con Frank. Mira algunos de sus trabajos (toca una foto para verla grande):</p>
         <div id="lista-servicios" class="space-y-2.5 pr-0.5"></div>
         <div class="catalogo-titulo">Cortes que maneja Frank</div>
         <div id="catalogo-cortes" class="catalogo"></div>
@@ -412,10 +420,15 @@
           <span class="text-[10px] text-gray-500">7:00 AM a 8:00 PM</span>
         </div>
         <div id="carrusel-dias" class="flex gap-2 overflow-x-auto sin-scroll pb-1"></div>
+        <p class="text-[10px] text-gray-500 mt-1.5 flex items-center gap-3 flex-wrap">
+          <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></i>Muchos turnos</span>
+          <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#fbbf24;display:inline-block"></i>Pocos</span>
+          <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#f87171;display:inline-block"></i>Lleno</span>
+        </p>
 
         <div class="mt-3 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] text-gray-400">Elige tu turno preferido</span>
+            <button type="button" data-accion="proximo" class="tactil px-2.5 py-1 rounded-full text-[10px] font-bold border border-[#d4af37]/50 text-[#d4af37]"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Próximo libre</button>
             <button type="button" id="btn-filtro-libres" data-accion="solo-libres" aria-pressed="false"
               class="tactil px-2.5 py-1 rounded-full text-[10px] font-bold border border-white/10 bg-white/[0.03] text-gray-300">
               <i class="fa-solid fa-bolt text-[#d4af37] mr-1"></i>Solo libres
@@ -707,6 +720,14 @@
         <button type="button" data-accion="cerrar" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Entendido</button>
       </div>
     </div>
+  </div>
+
+  <div id="lightbox" class="hidden" role="dialog" aria-modal="true" aria-label="Foto de corte">
+    <button type="button" data-accion="foto-cerrar" aria-label="Cerrar" class="lb-btn lb-x">&#10005;</button>
+    <button type="button" data-accion="foto-prev" aria-label="Foto anterior" class="lb-btn lb-prev">&#8249;</button>
+    <img id="lb-img" alt="" />
+    <button type="button" data-accion="foto-next" aria-label="Foto siguiente" class="lb-btn lb-next">&#8250;</button>
+    <span id="lb-cont"></span>
   </div>
 
   <script src="qrcode.js"></script>

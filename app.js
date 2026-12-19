@@ -84,6 +84,7 @@ function entradaEscalonada(num) {
   const sec = $(`paso-${num}`);
   const hijos = [...sec.querySelectorAll(num === 0 ? ':scope > div:first-child > *, :scope > div:last-child > *' : ':scope > div:first-child > *')];
   hijos.forEach((h, i) => h.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 8) * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  if (num === 3 && !estado.enviando) $('slider-perilla').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(28px)' }, { transform: 'translateX(0)' }], { duration: 900, delay: 900, easing: 'ease-in-out' });
   /* los sellos se "estampan" uno por uno */
   if (num === 0 || num === 4) {
     document.querySelectorAll(num === 4 ? '#lealtad-sellos-detalle > div' : '#lealtad-sellos-inicio > span').forEach((s, i) => {
@@ -142,6 +143,27 @@ function iniciarLuz() {
     b.style.setProperty('--my', `${e.clientY - r.top}px`);
   }, { passive: true });
 }
+
+/* ---------- visor de fotos ---------- */
+const lb = { i: 0 };
+function mostrarFoto(dir = 0) {
+  const f = CONFIG.galeria, img = $('lb-img');
+  lb.i = (lb.i + dir + f.length) % f.length;
+  img.src = encodeURI(f[lb.i]); img.alt = `Corte ${lb.i + 1} de Barber Franks`;
+  $('lb-cont').textContent = `${lb.i + 1} / ${f.length}`;
+  if (!sinMovimiento()) img.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+}
+function abrirFoto(i) {
+  if (!CONFIG.galeria.length) return;
+  lb.i = i % CONFIG.galeria.length;
+  const solo = CONFIG.galeria.length < 2;
+  document.querySelectorAll('.lb-prev, .lb-next').forEach((b) => { b.style.display = solo ? 'none' : ''; });
+  $('lightbox').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  mostrarFoto(0);
+}
+function cerrarFoto() { $('lightbox').classList.add('hidden'); document.body.style.overflow = ''; }
+const fotoAbierta = () => !$('lightbox').classList.contains('hidden');
 
 function leer(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (_) { return def; } }
 function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
@@ -414,10 +436,12 @@ function htmlDias(seleccion, accion, bloquearDescanso) {
   const hoy = ahora().fecha;
   return Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
     const iso = sumarDias(hoy, i), d = fechaObj(iso), sel = iso === seleccion, off = bloquearDescanso && descansa(iso);
+    const libres = accion === 'dia' && estado.listo && !descansa(iso) ? libresDe(iso, duracion() || 30).length : -1;
+    const punto = libres < 0 ? '' : `<span aria-hidden="true" style="width:5px;height:5px;border-radius:50%;margin-top:3px;background:${libres > 8 ? '#34d399' : libres > 0 ? '#fbbf24' : '#f87171'}"></span>`;
     return `<button type="button" data-accion="${accion}" data-fecha="${iso}" aria-pressed="${sel}" aria-label="${fechaLegible(iso)}" ${off ? 'disabled' : ''}
       class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#d4af37] border-[#d4af37] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
       <span class="text-[9px] tracking-wider ${sel ? 'text-black/75' : 'text-gray-500'}">${i === 0 ? 'HOY' : DIAS[d.getDay()]}</span>
-      <span class="text-base font-extrabold mt-0.5">${d.getDate()}</span></button>`;
+      <span class="text-base font-extrabold mt-0.5">${d.getDate()}</span>${punto}</button>`;
   }).join('');
 }
 function pintarCarrusel(id, html) {
@@ -573,6 +597,10 @@ function renderLealtad() {
   $('lealtad-resumen-inicio').textContent = premio ? '¡Tienes un premio por reclamar!' : `${sellos} / ${meta} visitas para premio`;
   $('lealtad-sellos-inicio').innerHTML = Array.from({ length: meta }, (_, i) => `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px] border ${i < sellos ? 'bg-[#d4af37] border-[#d4af37] text-black' : 'border-white/20 text-gray-600'}"><i class="fa-solid fa-scissors"></i></span>`).join('');
   $('lealtad-badge-premio').classList.toggle('hidden', !premio);
+  if (premio && estado.listo && leer('bf_premio_avisado', 0) !== visitas) {
+    escribir('bf_premio_avisado', visitas);
+    setTimeout(() => { lanzarConfeti(); notificar('¡Ganaste un premio! Arreglo de barba o cejas.'); }, 700);
+  }
   $('lealtad-texto-detalle').textContent = premio ? '¡Felicidades! Reclama tu arreglo de barba o cejas gratis con Frank.' : `Llevas ${sellos} de ${meta} visitas. Junta ${meta} y gana arreglo de barba o cejas.`;
   $('lealtad-sellos-detalle').innerHTML = Array.from({ length: meta }, (_, i) => `<div class="h-11 rounded-xl border flex flex-col items-center justify-center ${i < sellos ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#f5d061]' : 'bg-black/40 border-white/10 text-gray-600'}"><i class="fa-solid ${i === meta - 1 ? 'fa-crown' : 'fa-scissors'} text-xs"></i><span class="text-[9px] font-bold mt-0.5">${i === meta - 1 ? 'PREMIO' : `#${i + 1}`}</span></div>`).join('');
 }
@@ -914,6 +942,26 @@ const ACCIONES = {
     sig.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
     if (!sinMovimiento()) sig.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 380, delay: 150 });
   },
+  proximo: () => {
+    const hoy = ahora().fecha, min = duracion() || 30;
+    for (let i = 0; i < CONFIG.diasVisibles; i++) {
+      const f = sumarDias(hoy, i), h = libresDe(f, min)[0];
+      if (!h) continue;
+      estado.fecha = f; estado.fechaElegida = true; estado.hora = h; vibrar();
+      renderDias(); renderHoras();
+      const suave = sinMovimiento() ? 'auto' : 'smooth';
+      $('carrusel-dias').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: suave });
+      const bh = document.querySelector('[data-accion="hora"][aria-pressed="true"]');
+      bh?.scrollIntoView({ block: 'center', behavior: suave });
+      if (!sinMovimiento()) bh?.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 320, delay: 200 });
+      return notificar(`Próximo libre: ${fechaLegible(f)}, ${hora12(h)}`);
+    }
+    notificar('No hay turnos libres por ahora. Escríbenos por WhatsApp.', 'err');
+  },
+  foto: (el) => abrirFoto(Number(el.dataset.i) || 0),
+  'foto-prev': () => mostrarFoto(-1),
+  'foto-next': () => mostrarFoto(1),
+  'foto-cerrar': cerrarFoto,
   'copiar-codigo': async (el) => {
     vibrar();
     try { await navigator.clipboard.writeText(el.textContent.trim()); notificar('Código copiado.'); } catch (_) { notificar('No se pudo copiar.', 'err'); }
@@ -931,7 +979,7 @@ const ACCIONES = {
   },
   autocompletar: () => {
     const p = leer(CLIENTE_KEY, {});
-    $('inp-nombre').value = p.nombre || '';
+    $('inp-nombre').value = p.nombre || ''; $('inp-nombre').dispatchEvent(new Event('input'));
     $('inp-telefono').value = limpiarTel(p.telefono); avisoTelefono();
     $('banner-cliente-frecuente').classList.add('hidden');
   },
@@ -963,11 +1011,15 @@ const ACCIONES = {
 
 function arrancar() {
   document.addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') return cerrarFoto();
     if (e.target.id === 'modal-overlay') return cerrarModales(false);
     const el = e.target.closest('[data-accion]');
     if (el && !el.disabled) { ACCIONES[el.dataset.accion]?.(el); pop(el); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModales(false); });
+  document.addEventListener('keydown', (e) => {
+    if (fotoAbierta()) { if (e.key === 'Escape') cerrarFoto(); else if (e.key === 'ArrowLeft') mostrarFoto(-1); else if (e.key === 'ArrowRight') mostrarFoto(1); return; }
+    if (e.key === 'Escape') cerrarModales(false);
+  });
   $('inp-telefono').addEventListener('input', () => avisoTelefono());
   $('inp-telefono').addEventListener('blur', () => avisoTelefono($('inp-telefono').value.length > 0));
   $('adm-telefono').addEventListener('input', (e) => { const t = limpiarTel(e.target.value); if (e.target.value !== t) e.target.value = t; });
@@ -975,6 +1027,10 @@ function arrancar() {
   $('form-walkin').addEventListener('submit', (e) => { e.preventDefault(); guardarCitaAdmin(); });
   $('form-login').addEventListener('submit', (e) => { e.preventDefault(); entrarAdmin(); });
   $('form-vincular').addEventListener('submit', (e) => { e.preventDefault(); recuperarSellos(); });
+  $('inp-nombre').addEventListener('input', (e) => { e.target.style.borderColor = e.target.value.trim().length >= 2 ? '#34d399' : ''; });
+  let lbx = 0;
+  $('lightbox').addEventListener('touchstart', (e) => { lbx = e.touches[0].clientX; }, { passive: true });
+  $('lightbox').addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - lbx; if (Math.abs(dx) > 50) mostrarFoto(dx < 0 ? 1 : -1); }, { passive: true });
   $('vinc-tel').addEventListener('input', (e) => { const t = limpiarTel(e.target.value); if (e.target.value !== t) e.target.value = t; });
   document.querySelectorAll('.logo-marca').forEach((img) => cargarImagen(img, CONFIG.logos));
   document.querySelectorAll('.foto-barbero').forEach((img) => cargarImagen(img, CONFIG.fotos));
@@ -990,7 +1046,7 @@ function arrancar() {
   $('priv-wa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Hola, quiero ejercer mis derechos sobre mis datos personales')}`;
   $('catalogo-cortes').innerHTML = CONFIG.catalogo.map((c) => `<div><b>${esc(c.nombre)}${c.tag ? `<em>${esc(c.tag)}</em>` : ''}</b><span>${esc(c.desc)}</span></div>`).join('');
   if (CONFIG.galeria.length) {
-    const fotos = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" />`).join('');
+    const fotos = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" data-accion="foto" data-i="${i}" />`).join('');
     const c = $('carrusel-fotos');
     c.firstElementChild.innerHTML = fotos + fotos;   /* se repite para que el giro no tenga saltos */
     c.firstElementChild.style.setProperty('--dur', `${CONFIG.galeria.length * 6}s`);
