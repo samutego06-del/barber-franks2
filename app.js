@@ -39,6 +39,7 @@ const CORTES = ['corte-normal', 'desvanecidos', 'barba-corte', 'corte-navaja'];
 
 const CLIENTE_KEY = 'barber_franks_cliente_v1';
 const IDS_KEY = 'barber_franks_ids';
+const VINC_KEY = 'barber_franks_vinculos';
 
 const estado = {
   paso: 0,
@@ -167,7 +168,7 @@ const nube = {
   async sincronizar() {
     const mi = ++this.seq;
     try {
-      const r = await this.api('estado', { desde: sumarDias(ahora().fecha, -1), ids: this.ids() });
+      const r = await this.api('estado', { desde: sumarDias(ahora().fecha, -1), ids: this.ids(), vinculos: leer(VINC_KEY, []) });
       if (mi !== this.seq) return;   // llegó antes una respuesta más nueva
       if (this.token && !r.admin) {
         this.guardarToken(null); this.authAdmin.currentUser = null; estado.agenda = [];
@@ -177,6 +178,8 @@ const nube = {
       estado.citas = r.citas;
       if (r.agenda) estado.agenda = r.agenda;
       if (r.admin) this.authAdmin.currentUser = { uid: 'admin' };
+      estado.visitas = r.visitas;
+      if (r.vinculosOk) escribir(VINC_KEY, r.vinculosOk);
       estado.listo = true; estado.falloNube = false; this.fallos = 0;
       refrescar();
     } catch (e) {
@@ -190,6 +193,12 @@ const nube = {
     escribir(IDS_KEY, [...new Set([...this.ids(), cita.id])]);
     if (!estado.citas.some((c) => c.id === cita.id)) estado.citas = [...estado.citas, cita];
     this.sincronizar();
+  },
+  async vincular(telefono, codigo) {
+    const r = await this.api('estado', { desde: sumarDias(ahora().fecha, -1), ids: this.ids(), vinculos: [...leer(VINC_KEY, []), { telefono, codigo }], vincular: true });
+    if (!r.vinculosOk.some((v) => v.telefono === telefono && v.codigo === codigo)) throw new Error('NO_ENCONTRADO');
+    escribir(VINC_KEY, r.vinculosOk);
+    await this.sincronizar();
   },
   async cambiarEstado(cita, nuevo, comoAdmin) {
     await this.api('estado-cita', { id: cita.id, estado: nuevo });
@@ -478,7 +487,7 @@ function renderBadge() {
 /* Solo cuentan las visitas que Frank marca como "Asistió" */
 function renderLealtad() {
   const meta = CONFIG.metaLealtad;
-  const visitas = estado.citas.filter((c) => c.estado === 'asistio').length;
+  const visitas = estado.visitas ?? estado.citas.filter((c) => c.estado === 'asistio').length;
   const premio = visitas > 0 && visitas % meta === 0;
   const sellos = premio ? meta : visitas % meta;
   $('lealtad-resumen-inicio').textContent = premio ? '¡Tienes un premio por reclamar!' : `${sellos} / ${meta} visitas para premio`;
@@ -654,8 +663,30 @@ function marcarAsistio(id) {
 /* =========================================================================
    MODALES Y AVISOS
    ========================================================================= */
+async function recuperarSellos() {
+  const tel = limpiarTel($('vinc-tel').value), cod = $('vinc-cod').value.trim().toUpperCase();
+  if (!telValido(tel)) return notificar('Escribe tu teléfono a 10 dígitos.', 'err');
+  if (!/^BF-[A-HJ-NP-Z2-9]{5}$/.test(cod)) return notificar('El código se ve así: BF-AB234.', 'err');
+  const btn = $('btn-vincular');
+  btn.disabled = true;
+  try { await nube.vincular(tel, cod); cerrarModales(); notificar('¡Listo! Sellos recuperados.'); refrescar(); }
+  catch (e) { notificar(e.message === 'NO_ENCONTRADO' ? 'No encontramos esa cita con ese teléfono.' : e.message === 'DEMASIADOS_INTENTOS' ? 'Demasiados intentos. Intenta en una hora.' : 'No se pudo. Intenta de nuevo.', 'err'); }
+  finally { btn.disabled = false; }
+}
+async function descargarRespaldo() {
+  try {
+    const datosRespaldo = await nube.api('respaldo');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(datosRespaldo, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `respaldo-barber-franks-${ahora().fecha}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    notificar('Respaldo descargado. Guárdalo en un lugar seguro.');
+  } catch (e) { console.error(e); notificar('No se pudo descargar el respaldo.', 'err'); }
+}
+
 let resolver = null, focoPrevio = null;
-const CAJAS = ['modal-login-box', 'modal-instalar-box', 'modal-confirmar-box', 'modal-privacidad-box', 'modal-galeria-box'];
+const CAJAS = ['modal-login-box', 'modal-instalar-box', 'modal-confirmar-box', 'modal-privacidad-box', 'modal-galeria-box', 'modal-vincular-box'];
 function abrirModal(caja) {
   focoPrevio = document.activeElement;
   $('modal-overlay').classList.remove('hidden');
@@ -818,6 +849,8 @@ const ACCIONES = {
   instalar: () => abrirModal('modal-instalar-box'),
   privacidad: () => abrirModal('modal-privacidad-box'),
   galeria: () => abrirModal('modal-galeria-box'),
+  'vincular-abrir': () => { abrirModal('modal-vincular-box'); setTimeout(() => $('vinc-tel').focus(), 60); },
+  respaldo: descargarRespaldo,
   cerrar: () => cerrarModales(false),
   si: () => cerrarModales(true),
   'servicio-admin': (el) => {
@@ -844,6 +877,8 @@ function arrancar() {
   $('form-confirmar').addEventListener('submit', (e) => { e.preventDefault(); document.activeElement.blur(); });
   $('form-walkin').addEventListener('submit', (e) => { e.preventDefault(); guardarCitaAdmin(); });
   $('form-login').addEventListener('submit', (e) => { e.preventDefault(); entrarAdmin(); });
+  $('form-vincular').addEventListener('submit', (e) => { e.preventDefault(); recuperarSellos(); });
+  $('vinc-tel').addEventListener('input', (e) => { const t = limpiarTel(e.target.value); if (e.target.value !== t) e.target.value = t; });
   document.querySelectorAll('.logo-marca').forEach((img) => cargarImagen(img, CONFIG.logos));
   document.querySelectorAll('.foto-barbero').forEach((img) => cargarImagen(img, CONFIG.fotos));
   $('link-maps-inicio').href = $('tk-link-maps').href = CONFIG.urlMaps;
