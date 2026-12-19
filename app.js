@@ -73,6 +73,29 @@ function nuevoId() {
   return Array.from(a, (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 }
 
+/* Teléfono: solo 10 dígitos (se quita +52 si el teléfono lo autocompleta) */
+function limpiarTel(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 13 && d.startsWith('521')) d = d.slice(3);
+  else if (d.length === 12 && d.startsWith('52')) d = d.slice(2);
+  return d.slice(0, 10);
+}
+const telValido = (t) => /^[2-9]\d{9}$/.test(t) && !/^(\d)\1{9}$/.test(t);
+function avisoTelefono(forzar) {
+  const inp = $('inp-telefono'), ayuda = $('ayuda-telefono');
+  const t = limpiarTel(inp.value);
+  if (inp.value !== t) inp.value = t;
+  let txt = '', color = '', borde = '';
+  if (t.length === 10 && telValido(t)) { txt = '✓ Número correcto'; color = borde = '#34d399'; }
+  else if (t.length === 10) { txt = 'Revisa el número: no parece válido.'; color = borde = '#f87171'; }
+  else if (t.length || forzar) {
+    const f = 10 - t.length;
+    txt = t.length ? `Faltan ${f} ${f === 1 ? 'dígito' : 'dígitos'} (son 10 en total).` : 'Escribe tu WhatsApp a 10 dígitos.';
+    color = forzar ? '#f87171' : '#fbbf24'; borde = forzar ? '#f87171' : '';
+  }
+  ayuda.textContent = txt; ayuda.style.color = color; inp.style.borderColor = borde;
+}
+
 /* Hora de la barbería, aunque el teléfono del cliente esté en otra zona */
 function ahora() {
   const p = {};
@@ -362,11 +385,10 @@ const TEXTO_SLIDER = 'Desliza para confirmar';
 async function confirmarReserva() {
   if (estado.enviando) return false;
   const nombre = $('inp-nombre').value.trim().replace(/\s+/g, ' ');
-  const telefono = $('inp-telefono').value.trim();
-  const digitos = telefono.replace(/\D/g, '');
+  const telefono = limpiarTel($('inp-telefono').value);
   const error = (msg, campo) => { vibrar([20, 40, 20]); notificar(msg, 'err'); if (campo) $(campo).focus(); return false; };
   if (nombre.length < 2) return error('Escribe tu nombre.', 'inp-nombre');
-  if (digitos.length < 10 || digitos.length > 13) return error('Escribe tu teléfono a 10 dígitos.', 'inp-telefono');
+  if (!telValido(telefono)) { avisoTelefono(true); return error('Tu WhatsApp debe tener 10 dígitos y ser un número válido.', 'inp-telefono'); }
   if (!estado.hora) return error('Selecciona un horario.');
 
   estado.enviando = true;
@@ -580,11 +602,11 @@ function renderFormAdmin() {
   if (libres.includes(antes)) $('adm-hora').value = antes;
 }
 async function guardarCitaAdmin() {
-  const nombre = $('adm-nombre').value.trim(), telefono = $('adm-telefono').value.trim(), hora = $('adm-hora').value;
+  const nombre = $('adm-nombre').value.trim(), telefono = limpiarTel($('adm-telefono').value), hora = $('adm-hora').value;
   const sel = CONFIG.servicios.filter((s) => estado.serviciosAdmin.includes(s.id));
   const digitos = telefono.replace(/\D/g, '');
   if (nombre.length < 2) return notificar('Escribe el nombre.', 'err');
-  if (telefono && (digitos.length < 10 || digitos.length > 13)) return notificar('El teléfono debe tener 10 dígitos.', 'err');
+  if (telefono && !telValido(telefono)) return notificar('El teléfono debe tener 10 dígitos válidos.', 'err');
   if (!sel.length) return notificar('Elige un servicio.', 'err');
   if (!hora) return notificar('Elige la hora.', 'err');
   const id = nuevoId(), btn = $('btn-walkin');
@@ -783,7 +805,7 @@ const ACCIONES = {
   autocompletar: () => {
     const p = leer(CLIENTE_KEY, {});
     $('inp-nombre').value = p.nombre || '';
-    $('inp-telefono').value = p.telefono || '';
+    $('inp-telefono').value = limpiarTel(p.telefono); avisoTelefono();
     $('banner-cliente-frecuente').classList.add('hidden');
   },
   voltear: () => $('flip-pase').classList.toggle('volteado'),
@@ -816,6 +838,9 @@ function arrancar() {
     if (el && !el.disabled) ACCIONES[el.dataset.accion]?.(el);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModales(false); });
+  $('inp-telefono').addEventListener('input', () => avisoTelefono());
+  $('inp-telefono').addEventListener('blur', () => avisoTelefono($('inp-telefono').value.length > 0));
+  $('adm-telefono').addEventListener('input', (e) => { const t = limpiarTel(e.target.value); if (e.target.value !== t) e.target.value = t; });
   $('form-confirmar').addEventListener('submit', (e) => { e.preventDefault(); document.activeElement.blur(); });
   $('form-walkin').addEventListener('submit', (e) => { e.preventDefault(); guardarCitaAdmin(); });
   $('form-login').addEventListener('submit', (e) => { e.preventDefault(); entrarAdmin(); });

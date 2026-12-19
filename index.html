@@ -454,8 +454,9 @@
           </div>
           <input type="text" id="inp-nombre" placeholder="Tu nombre completo *" aria-label="Tu nombre completo" autocomplete="name" maxlength="60" required
             class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
-          <input type="tel" id="inp-telefono" inputmode="tel" placeholder="Tu WhatsApp a 10 dígitos *" aria-label="Tu teléfono" autocomplete="tel" maxlength="18" required
+          <input type="tel" id="inp-telefono" inputmode="numeric" placeholder="Tu WhatsApp a 10 dígitos *" aria-label="Tu teléfono" autocomplete="tel-national" aria-describedby="ayuda-telefono" maxlength="16" required
             class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
+          <p id="ayuda-telefono" aria-live="polite" style="min-height:16px;margin:-4px 4px 0;font-size:12px;font-weight:600"></p>
           <div>
             <span class="text-[10px] uppercase tracking-wider text-gray-400 block mb-1.5">Preferencia de estilo (opcional)</span>
             <div id="chips-estilo" class="flex flex-wrap gap-1.5"></div>
@@ -597,7 +598,7 @@
         <form id="form-walkin" class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
           <span class="text-[11px] font-bold text-white block">Agregar cita</span>
           <input type="text" id="adm-nombre" placeholder="Nombre del cliente" aria-label="Nombre del cliente" maxlength="60" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
-          <input type="tel" id="adm-telefono" inputmode="tel" placeholder="Teléfono (opcional)" aria-label="Teléfono del cliente" maxlength="18" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
+          <input type="tel" id="adm-telefono" inputmode="numeric" placeholder="Teléfono a 10 dígitos (opcional)" aria-label="Teléfono del cliente" maxlength="16" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
           <div id="adm-servicios" class="flex flex-wrap gap-1.5"></div>
           <select id="adm-hora" aria-label="Hora de la cita" class="w-full bg-black border border-[#232732] rounded-xl px-3 py-2 text-base text-white outline-none"></select>
           <button type="submit" id="btn-walkin" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Guardar cita</button>

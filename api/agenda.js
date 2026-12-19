@@ -77,7 +77,8 @@ function armarCita(c, deFrank) {
   const estilos = Array.isArray(c.estilos) ? [...new Set(c.estilos)].filter((e) => ESTILOS.includes(e)) : [];
   if (!/^[A-Z2-9]{10}$/.test(c.id) || nombre.length < 2 || nombre.length > 60) return { error: 'DATOS' };
   const sinTelefono = deFrank && !telefono;
-  if (!sinTelefono && (telefono.length > 18 || digitos.length < 10 || digitos.length > 13)) return { error: 'DATOS' };
+  /* El teléfono debe ser exactamente 10 dígitos, sin símbolos ni lada */
+  if (!sinTelefono && (!/^[2-9]\d{9}$/.test(telefono) || /^(\d)\1{9}$/.test(telefono))) return { error: 'DATOS' };
   if (!servicios.length || !servicios.every((s) => Object.hasOwn(SERVICIOS, s))) return { error: 'DATOS' };
   if (servicios.filter((s) => CORTES.includes(s)).length > 1) return { error: 'DATOS' };
   if (!esFecha(c.fecha) || !esHora(c.hora)) return { error: 'DATOS' };
