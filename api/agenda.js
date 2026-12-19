@@ -27,6 +27,7 @@ const MARGEN = 10;
 const DIAS_DESCANSO = [];   // 0 = domingo ... 6 = sábado
 const MAX_DIAS = 30;
 const MAX_CREAR = 10;       // citas nuevas por IP cada hora (Frank no tiene límite)
+const MAX_VINCULOS = 10;    // intentos fallidos de recuperar sellos por IP cada hora
 const MAX_FALLOS = 10;      // contraseñas incorrectas por IP cada 15 minutos
 
 /* Compara contraseñas sin dar pistas por el tiempo de respuesta */
@@ -40,6 +41,7 @@ function tokenValido(t) {
   const [exp, f] = t.split('.');
   return Number(exp) > Date.now() && Boolean(f) && igual(f, firmar(exp));
 }
+const tel10 = (v) => String(v || '').replace(/\D/g, '').slice(-10);
 const dos = (n) => String(n).padStart(2, '0');
 const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const aHora = (m) => `${dos(Math.floor(m / 60))}:${dos(m % 60)}`;
@@ -65,6 +67,22 @@ async function conCandado(tarea) {
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error('OCUPADO_EL_SERVIDOR');
+}
+
+/* Aviso a Frank por correo (Resend). Solo funciona si existen RESEND_API_KEY y NOTIFY_EMAIL en Vercel */
+async function avisar(titulo, c) {
+  const key = process.env.RESEND_API_KEY, para = process.env.NOTIFY_EMAIL;
+  if (!key || !para) return;
+  const fecha = new Date(c.fecha + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const text = `${titulo}\n\nCliente: ${c.cliente}\nTeléfono: ${c.telefono || 'sin teléfono'}\nFecha: ${fecha}\nHora: ${c.hora} h\nServicio: ${(c.servicios || []).join(' + ')}\nTotal: $${c.total}\nCódigo: ${c.codigo}`;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ from: process.env.MAIL_FROM || 'Barber Franks <onboarding@resend.dev>', to: [para], subject: `${titulo}: ${c.hora} h, ${c.fecha}`, text }),
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!r.ok) console.error('Resend respondió', r.status);
+  } catch (e) { console.error('No se pudo enviar el correo:', e.name); }
 }
 
 /* Arma la cita en el servidor: nunca se guarda tal cual llega del celular */
@@ -133,8 +151,23 @@ export default async function handler(req, res) {
           .flatMap((c) => (c.bloques || [c.hora]).map((h) => ({ fecha: c.fecha, hora: h, tipo: 'cita' }))),
         ...bloqueos.filter((b) => b.fecha >= desde).map((b) => ({ fecha: b.fecha, hora: b.hora, tipo: 'bloqueo' }))
       ];
+      /* Sellos por teléfono: cuentan las visitas "asistió" de los números ligados a este celular */
+      const tels = new Set(citas.filter((c) => ids.has(c.id)).map((c) => tel10(c.telefono)));
+      const vinculosOk = [];
+      for (const v of (Array.isArray(datos.vinculos) ? datos.vinculos.slice(0, 3) : [])) {
+        if (!v || typeof v.telefono !== 'string' || typeof v.codigo !== 'string') continue;
+        const t = tel10(v.telefono), cod = v.codigo.trim().toUpperCase();
+        if (t.length === 10 && citas.some((c) => tel10(c.telefono) === t && c.codigo === cod)) { tels.add(t); vinculosOk.push({ telefono: t, codigo: cod }); }
+        else if (datos.vincular === true) {
+          const k = `bf_vinc:${ip}`, n = await redis.incr(k);
+          if (n === 1) await redis.expire(k, 3600);
+          if (n > MAX_VINCULOS) return res.status(429).json({ error: 'DEMASIADOS_INTENTOS' });
+        }
+      }
+      tels.delete('');
+      const visitas = citas.filter((c) => c.estado === 'asistio' && tels.has(tel10(c.telefono))).length;
       return res.status(200).json({
-        ocupados,
+        ocupados, visitas, vinculosOk,
         citas: citas.filter((c) => ids.has(c.id)),
         admin: esAdmin,
         agenda: esAdmin ? citas.filter((c) => c.fecha >= desde) : undefined
@@ -176,6 +209,7 @@ export default async function handler(req, res) {
         await redis.set(KEY_CITAS, citas.filter((c) => !esVieja(c)));
         return [200, { ok: true }];
       });
+      if (codigo === 200 && !esAdmin) await avisar('Nueva cita', cita);
       return res.status(codigo).json(cuerpo);
     }
 
@@ -184,6 +218,7 @@ export default async function handler(req, res) {
       if (!['confirmada', 'asistio', 'cancelada'].includes(nuevo)) return res.status(400).json({ error: 'DATOS' });
       if (nuevo !== 'cancelada' && !esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
 
+      let cancelada = null;
       const [codigo, cuerpo] = await conCandado(async () => {
         const citas = (await redis.get(KEY_CITAS)) || [];
         const cita = citas.find((c) => c.id === datos.id);
@@ -192,9 +227,22 @@ export default async function handler(req, res) {
         if (cita.estado === 'cancelada' || (!esAdmin && cita.estado !== 'confirmada')) return [409, { error: 'ESTADO' }];
         cita.estado = nuevo;
         await redis.set(KEY_CITAS, citas);
+        if (nuevo === 'cancelada' && !esAdmin) cancelada = cita;
         return [200, { ok: true }];
       });
+      if (cancelada) await avisar('Cita cancelada', cancelada);
       return res.status(codigo).json(cuerpo);
+    }
+
+    /* Respaldo completo de la agenda: solo Frank */
+    if (op === 'respaldo') {
+      if (!esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
+      return res.status(200).json({
+        generado: new Date().toISOString(),
+        citas: (await redis.get(KEY_CITAS)) || [],
+        bloqueos: (await redis.get(KEY_BLOQUEOS)) || [],
+        archivo: (await redis.get(KEY_ARCHIVO)) || []
+      });
     }
 
     if (op === 'bloquear' || op === 'liberar') {

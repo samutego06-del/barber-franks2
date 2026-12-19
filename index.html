@@ -213,6 +213,26 @@
   /* Menú superior */
   header button[id^="nav-"] { padding:8px 0; border-bottom:2px solid transparent; }
   header button[id^="nav-"].text-\[\#d4af37\] { border-bottom-color:#d4af37; }
+  /* ---------- Interacciones ---------- */
+  button, [data-accion], a { cursor:pointer; }
+  .btn-dorado, [data-accion="hora"], [data-accion="dia"], [data-accion="dia-admin"], [data-accion="servicio"], [data-accion="estilo"], [data-accion="servicio-admin"],
+  [data-accion="calendario"], [data-accion="compartir"], #paso-0 .grid a, #tk-link-wa { position:relative; overflow:hidden; }
+  .ripple { position:absolute; border-radius:50%; pointer-events:none; background:rgba(212,175,55,.35); transform:scale(0); animation:onda .6s ease-out forwards; }
+  .btn-dorado .ripple, #tk-link-wa .ripple { background:rgba(255,255,255,.5); }
+  @keyframes onda { to { transform:scale(1); opacity:0; } }
+  header button[id^="nav-"] { transition:color .2s ease, border-color .25s ease; }
+  input:focus { box-shadow:0 0 0 3px rgba(212,175,55,.2); }
+  @keyframes velo { from { opacity:0; } to { opacity:1; } }
+  @keyframes sube { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
+  #modal-overlay:not(.hidden) { animation:velo .2s ease; }
+  #modal-overlay > div:not(.hidden) { animation:sube .3s cubic-bezier(.22,1,.36,1); }
+  @media (hover:hover) {
+    .app-shell .btn-dorado:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 6px 0 #8a6d17, 0 14px 26px rgba(0,0,0,.5); filter:brightness(1.06); }
+    .app-shell .btn-dorado:not(:disabled):hover::after { display:block; animation:reflejo .9s ease 1 forwards; }
+    [data-accion="hora"]:not(:disabled):hover, [data-accion="dia"]:hover, [data-accion="servicio"]:hover, [data-accion="estilo"]:hover,
+    #paso-0 .grid a:hover, [data-accion="calendario"]:hover, [data-accion="compartir"]:hover { transform:translateY(-2px); border-color:rgba(212,175,55,.7); }
+  }
+  .app-shell .btn-dorado:not(:disabled):active { transform:translateY(3px); box-shadow:0 1px 0 #8a6d17, 0 4px 10px rgba(0,0,0,.4); filter:none; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BarberShop", "name": "Barber Franks Barber Shop", "url": "https://barber-franks2.vercel.app/", "image": "https://barber-franks2.vercel.app/og.jpg", "telephone": "+522941399288", "openingHours": "Mo-Su 07:00-20:00", "hasMap": "https://maps.app.goo.gl/RjzhMD5dBtWUByg9A"}</script>
 </head>

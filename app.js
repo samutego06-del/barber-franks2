@@ -66,6 +66,40 @@ const aMin = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const aHora = (min) => `${dos(Math.floor(min / 60))}:${dos(min % 60)}`;
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function vibrar(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} }
+/* ---------- interacciones ---------- */
+function sacudir(el) {
+  if (!el || sinMovimiento()) return;
+  el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }], { duration: 340 });
+}
+const CON_POP = ['hora', 'dia', 'servicio', 'estilo', 'dia-admin', 'servicio-admin', 'bloqueo'];
+function pop(el) {
+  if (sinMovimiento() || !CON_POP.includes(el.dataset.accion)) return;
+  const sel = Object.entries(el.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}="${String(v).replace(/"/g, '\\"')}"]`).join('');
+  let n = el.isConnected ? el : null;
+  try { n = n || document.querySelector(sel); } catch (_) {}
+  if (n && n.getAttribute('aria-pressed') === 'true') n.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+}
+function entradaEscalonada(num) {
+  if (sinMovimiento()) return;
+  const sec = $(`paso-${num}`);
+  const hijos = [...sec.querySelectorAll(num === 0 ? ':scope > div:first-child > *, :scope > div:last-child > *' : ':scope > div:first-child > *')];
+  hijos.forEach((h, i) => h.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 8) * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+}
+function iniciarOndas() {
+  if (sinMovimiento()) return;
+  const SEL = '.btn-dorado, [data-accion="hora"], [data-accion="dia"], [data-accion="dia-admin"], [data-accion="servicio"], [data-accion="estilo"], [data-accion="servicio-admin"], [data-accion="calendario"], [data-accion="compartir"], #paso-0 .grid a, #tk-link-wa';
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest(SEL);
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const o = document.createElement('span');
+    o.className = 'ripple';
+    o.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(o);
+    setTimeout(() => o.remove(), 600);
+  }, { passive: true });
+}
+
 function leer(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (_) { return def; } }
 function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 function nuevoId() {
@@ -262,6 +296,7 @@ function irAPaso(num, cortina) {
     if (num === 4) $('flip-pase').classList.remove('volteado');
     refrescar();
     window.scrollTo(0, 0);
+    entradaEscalonada(num);
   };
   cortina ? barrer(cortina[0], cortina[1], activar) : activar();
 }
@@ -395,7 +430,7 @@ async function confirmarReserva() {
   if (estado.enviando) return false;
   const nombre = $('inp-nombre').value.trim().replace(/\s+/g, ' ');
   const telefono = limpiarTel($('inp-telefono').value);
-  const error = (msg, campo) => { vibrar([20, 40, 20]); notificar(msg, 'err'); if (campo) $(campo).focus(); return false; };
+  const error = (msg, campo) => { vibrar([20, 40, 20]); notificar(msg, 'err'); if (campo) { $(campo).focus(); sacudir($(campo)); } return false; };
   if (nombre.length < 2) return error('Escribe tu nombre.', 'inp-nombre');
   if (!telValido(telefono)) { avisoTelefono(true); return error('Tu WhatsApp debe tener 10 dígitos y ser un número válido.', 'inp-telefono'); }
   if (!estado.hora) return error('Selecciona un horario.');
@@ -480,6 +515,7 @@ function renderCitas() {
 
 function renderBadge() {
   const n = vigentes().length;
+  if ($('badge-citas').textContent !== String(n) && !sinMovimiento()) $('badge-citas').animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
   $('badge-citas').textContent = n;
   $('badge-citas').classList.toggle('hidden', !n);
 }
@@ -711,7 +747,9 @@ function notificar(msg, tipo = 'ok') {
   el.className = `px-4 py-2 rounded-2xl text-xs font-bold text-center shadow-xl border ${tipo === 'err' ? 'bg-red-950/95 border-red-500/50 text-red-200' : 'bg-[#151821]/95 border-[#d4af37]/50 text-[#f5d061]'}`;
   el.textContent = msg;
   $('toasts').replaceChildren(el);
-  setTimeout(() => el.remove(), 3200);
+  if (sinMovimiento()) return void setTimeout(() => el.remove(), 3200);
+  el.animate([{ opacity: 0, transform: 'translateY(-12px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+  setTimeout(() => { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }).onfinish = () => el.remove(); }, 3000);
 }
 
 /* =========================================================================
@@ -719,7 +757,7 @@ function notificar(msg, tipo = 'ok') {
    ========================================================================= */
 function iniciarSlider() {
   const pista = $('slider-confirmar'), perilla = $('slider-perilla'), relleno = $('slider-relleno');
-  let activo = false, inicio = 0, x = 0;
+  let activo = false, inicio = 0, x = 0, marcaMitad = false;
   const max = () => pista.clientWidth - perilla.offsetWidth - 10;
   const mover = (v, suave) => {
     x = v;
@@ -727,6 +765,11 @@ function iniciarSlider() {
     relleno.style.transition = suave ? 'width .25s ease' : '';
     perilla.style.transform = `translateX(${v}px)`;
     relleno.style.width = `${v + 52}px`;
+    const txt = $('txt-btn-confirmar'), p = Math.min(1, v / Math.max(1, max()));
+    txt.style.transition = suave ? 'opacity .25s ease, transform .25s ease' : '';
+    txt.style.opacity = suave ? '1' : String(Math.max(0, 1 - p * 1.15));
+    txt.style.transform = suave ? '' : `translateX(${p * 16}px)`;
+    if (!suave) { if (p >= 0.5 && !marcaMitad) { marcaMitad = true; vibrar(8); } if (p < 0.5) marcaMitad = false; }
   };
   perilla.addEventListener('pointerdown', (e) => {
     if (estado.enviando) return;
@@ -820,7 +863,7 @@ const ACCIONES = {
     }
     vibrar(); renderServicios();
   },
-  dia: (el) => { estado.fecha = el.dataset.fecha; estado.fechaElegida = true; estado.hora = ''; vibrar(); renderDias(); renderHoras(); },
+  dia: (el) => { estado.fecha = el.dataset.fecha; estado.fechaElegida = true; estado.hora = ''; vibrar(); renderDias(); renderHoras(); $('carrusel-dias').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); },
   hora: (el) => { estado.hora = el.dataset.hora; vibrar(); renderHoras(); },
   'solo-libres': (el) => {
     estado.soloLibres = !estado.soloLibres;
@@ -868,7 +911,7 @@ const ACCIONES = {
 function arrancar() {
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-accion]');
-    if (el && !el.disabled) ACCIONES[el.dataset.accion]?.(el);
+    if (el && !el.disabled) { ACCIONES[el.dataset.accion]?.(el); pop(el); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModales(false); });
   $('inp-telefono').addEventListener('input', () => avisoTelefono());
@@ -900,7 +943,7 @@ function arrancar() {
     c.classList.remove('hidden');
     $('galeria-fotos').innerHTML = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" loading="lazy" />`).join('');
   }
-  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D();
+  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D(); iniciarOndas();
   renderServicios();
   refrescar();
   /* Pantalla de carga: se quita al conocer la agenda (mínimo 1.4 s, máximo 5 s) */
