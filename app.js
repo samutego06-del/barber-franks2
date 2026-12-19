@@ -222,7 +222,7 @@ function irAPaso(num, cortina) {
     document.querySelectorAll('.vista-paso').forEach((s) => s.classList.toggle('activa', s.id === `paso-${num}`));
     $('barra-progreso-top').style.width = ['15%', '40%', '68%', '90%', '100%', '100%'][num];
     [['nav-inicio', num === 0], ['nav-reservar', num >= 1 && num <= 3], ['nav-citas', num === 4]].forEach(([id, on]) => {
-      $(id).classList.toggle('text-[#ffc914]', on);
+      $(id).classList.toggle('text-[#d4af37]', on);
       $(id).classList.toggle('text-gray-400', !on);
       if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
     });
@@ -280,14 +280,14 @@ function renderServicios() {
   $('lista-servicios').innerHTML = CONFIG.servicios.map((s) => {
     const on = estado.servicios.includes(s.id);
     return `<button type="button" data-accion="servicio" data-id="${s.id}" aria-pressed="${on}"
-      class="tactil w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${on ? 'bg-[#ffc914]/15 border-[#ffc914] shadow-md' : 'bg-[#13151b] border-[#232732] hover:border-white/20'}">
+      class="tactil w-full text-left p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${on ? 'bg-[#d4af37]/15 border-[#d4af37] shadow-md' : 'bg-[#13151b] border-[#232732] hover:border-white/20'}">
       <span class="min-w-0 block">
-        <span class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-white">${s.nombre}</span>${s.tag ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#ffc914] text-black">${s.tag}</span>` : ''}</span>
+        <span class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-white">${s.nombre}</span>${s.tag ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#d4af37] text-black">${s.tag}</span>` : ''}</span>
         <span class="block text-[11px] text-gray-400 mt-0.5">${s.desc}</span>
       </span>
       <span class="shrink-0 flex items-center gap-2.5">
-        <span class="text-right block"><span class="font-extrabold text-sm text-[#ffc914] block">$${s.precio}</span><span class="text-[10px] text-gray-500">${s.min} min</span></span>
-        <span class="w-6 h-6 rounded-full flex items-center justify-center border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black' : 'border-white/20 text-transparent'}"><i class="fa-solid fa-check text-[10px]"></i></span>
+        <span class="text-right block"><span class="font-extrabold text-sm text-[#d4af37] block">$${s.precio}</span><span class="text-[10px] text-gray-500">${s.min} min</span></span>
+        <span class="w-6 h-6 rounded-full flex items-center justify-center border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black' : 'border-white/20 text-transparent'}"><i class="fa-solid fa-check text-[10px]"></i></span>
       </span></button>`;
   }).join('');
   const n = elegidos().length;
@@ -305,7 +305,7 @@ function htmlDias(seleccion, accion, bloquearDescanso) {
   return Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
     const iso = sumarDias(hoy, i), d = fechaObj(iso), sel = iso === seleccion, off = bloquearDescanso && descansa(iso);
     return `<button type="button" data-accion="${accion}" data-fecha="${iso}" aria-pressed="${sel}" aria-label="${fechaLegible(iso)}" ${off ? 'disabled' : ''}
-      class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#ffc914] border-[#ffc914] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
+      class="tactil shrink-0 w-14 py-2.5 rounded-2xl border flex flex-col items-center ${sel ? 'bg-[#d4af37] border-[#d4af37] text-black font-extrabold shadow-lg' : 'bg-[#13151b] border-[#232732] text-gray-300'} ${off ? 'opacity-30' : ''}">
       <span class="text-[9px] tracking-wider ${sel ? 'text-black/75' : 'text-gray-500'}">${i === 0 ? 'HOY' : DIAS[d.getDay()]}</span>
       <span class="text-base font-extrabold mt-0.5">${d.getDate()}</span></button>`;
   }).join('');
@@ -328,7 +328,7 @@ function renderHoras() {
     const ok = disponible(estado.fecha, h, min, ocup), sel = estado.hora === h;
     if (estado.soloLibres && !ok) return;
     grupos[aMin(h) < 720 ? 0 : 1] += `<button type="button" data-accion="hora" data-hora="${h}" ${ok ? '' : 'disabled'} aria-pressed="${sel}"
-      class="tactil py-2.5 rounded-xl border text-xs font-extrabold ${!ok ? 'bg-white/[0.02] border-white/5 text-gray-600 line-through cursor-not-allowed' : sel ? 'bg-[#ffc914] border-[#ffc914] text-black shadow-md' : 'bg-[#13151b] border-[#232732] text-white hover:border-[#ffc914]/60'}">${hora12(h)}</button>`;
+      class="tactil py-2.5 rounded-xl border text-xs font-extrabold ${!ok ? 'bg-white/[0.02] border-white/5 text-gray-600 line-through cursor-not-allowed' : sel ? 'bg-[#d4af37] border-[#d4af37] text-black shadow-md' : 'bg-[#13151b] border-[#232732] text-white hover:border-[#d4af37]/60'}">${hora12(h)}</button>`;
   });
   const vacio = (t) => `<p class="col-span-3 text-[11px] text-gray-500">Sin turnos libres en la ${t}</p>`;
   $('horas-manana').innerHTML = grupos[0] || vacio('mañana');
@@ -349,7 +349,7 @@ function renderRevision() {
   $('rev-total').textContent = `$${total()}`;
   $('chips-estilo').innerHTML = CONFIG.estilos.map((e) => {
     const on = estado.estilos.includes(e);
-    return `<button type="button" data-accion="estilo" data-estilo="${e}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${e}</button>`;
+    return `<button type="button" data-accion="estilo" data-estilo="${e}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${e}</button>`;
   }).join('');
   const p = leer(CLIENTE_KEY, null);
   const mostrar = !!(p && p.nombre && !$('inp-nombre').value.trim());
@@ -436,9 +436,9 @@ function renderCitas() {
   }
   const v = vigentes();
   $('lista-mis-citas').innerHTML = v.length ? v.map((x) => `
-    <div class="bg-[#13151b] border ${c && x.id === c.id ? 'border-[#ffc914]/60' : 'border-[#232732]'} rounded-2xl p-3 flex items-center justify-between gap-2">
+    <div class="bg-[#13151b] border ${c && x.id === c.id ? 'border-[#d4af37]/60' : 'border-[#232732]'} rounded-2xl p-3 flex items-center justify-between gap-2">
       <button type="button" data-accion="ver-pase" data-id="${esc(x.id)}" class="min-w-0 text-left flex-1">
-        <span class="text-[10px] font-mono font-bold text-[#ffc914] block">${esc(x.codigo)} • ${hora12(x.hora)}</span>
+        <span class="text-[10px] font-mono font-bold text-[#d4af37] block">${esc(x.codigo)} • ${hora12(x.hora)}</span>
         <span class="text-xs font-bold text-white block truncate">${fechaLegible(x.fecha)}</span>
         <span class="text-[11px] text-gray-400 block truncate">${esc(x.servicios.join(' + '))} • $${Number(x.total)}</span>
       </button>
@@ -460,10 +460,10 @@ function renderLealtad() {
   const premio = visitas > 0 && visitas % meta === 0;
   const sellos = premio ? meta : visitas % meta;
   $('lealtad-resumen-inicio').textContent = premio ? '¡Tienes un premio por reclamar!' : `${sellos} / ${meta} visitas para premio`;
-  $('lealtad-sellos-inicio').innerHTML = Array.from({ length: meta }, (_, i) => `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px] border ${i < sellos ? 'bg-[#ffc914] border-[#ffc914] text-black' : 'border-white/20 text-gray-600'}"><i class="fa-solid fa-scissors"></i></span>`).join('');
+  $('lealtad-sellos-inicio').innerHTML = Array.from({ length: meta }, (_, i) => `<span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px] border ${i < sellos ? 'bg-[#d4af37] border-[#d4af37] text-black' : 'border-white/20 text-gray-600'}"><i class="fa-solid fa-scissors"></i></span>`).join('');
   $('lealtad-badge-premio').classList.toggle('hidden', !premio);
   $('lealtad-texto-detalle').textContent = premio ? '¡Felicidades! Reclama tu arreglo de barba o cejas gratis con Frank.' : `Llevas ${sellos} de ${meta} visitas. Junta ${meta} y gana arreglo de barba o cejas.`;
-  $('lealtad-sellos-detalle').innerHTML = Array.from({ length: meta }, (_, i) => `<div class="h-11 rounded-xl border flex flex-col items-center justify-center ${i < sellos ? 'bg-[#ffc914]/20 border-[#ffc914] text-[#ffd94a]' : 'bg-black/40 border-white/10 text-gray-600'}"><i class="fa-solid ${i === meta - 1 ? 'fa-crown' : 'fa-scissors'} text-xs"></i><span class="text-[9px] font-bold mt-0.5">${i === meta - 1 ? 'PREMIO' : `#${i + 1}`}</span></div>`).join('');
+  $('lealtad-sellos-detalle').innerHTML = Array.from({ length: meta }, (_, i) => `<div class="h-11 rounded-xl border flex flex-col items-center justify-center ${i < sellos ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#f5d061]' : 'bg-black/40 border-white/10 text-gray-600'}"><i class="fa-solid ${i === meta - 1 ? 'fa-crown' : 'fa-scissors'} text-xs"></i><span class="text-[9px] font-bold mt-0.5">${i === meta - 1 ? 'PREMIO' : `#${i + 1}`}</span></div>`).join('');
 }
 
 async function cancelarCita(id) {
@@ -539,7 +539,7 @@ function renderAdmin() {
   $('adm-stat-ingresos').textContent = `$${citas.reduce((a, c) => a + (Number(c.total) || 0), 0)}`;
   $('adm-stat-bloqueos').textContent = bloqueos.size;
   $('adm-grid-horas').innerHTML = turnosDelDia().map((h) => `<button type="button" data-accion="bloqueo" data-hora="${h}" ${conCita.has(h) ? 'disabled' : ''} aria-pressed="${bloqueos.has(h)}"
-    class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#ffc914]'}">${hora12(h).replace(' ', '')}</button>`).join('');
+    class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#d4af37]'}">${hora12(h).replace(' ', '')}</button>`).join('');
   const hayLibres = turnosDelDia().some((h) => !conCita.has(h) && !bloqueos.has(h));
   $('btn-bloquear-dia').textContent = hayLibres ? 'Cerrar día completo' : 'Reabrir día';
   renderFormAdmin();
@@ -550,7 +550,7 @@ function renderAdmin() {
     const recordatorio = `Hola ${c.cliente}, te recordamos tu cita en Barber Franks el ${fechaLegible(c.fecha)} a las ${hora12(c.hora)}. Si no puedes asistir, avísanos por favor.`;
     return `<div class="bg-[#13151b] border ${vino ? 'border-emerald-500/40' : 'border-[#232732]'} rounded-2xl p-3 space-y-2">
       <div class="min-w-0">
-        <span class="text-[10px] font-extrabold text-[#ffc914]">${hora12(c.hora)} • ${esc(c.codigo)} • ${Number(c.duracion)} min</span>
+        <span class="text-[10px] font-extrabold text-[#d4af37]">${hora12(c.hora)} • ${esc(c.codigo)} • ${Number(c.duracion)} min</span>
         <p class="text-xs font-bold text-white break-words">${esc(c.cliente)}</p>
         <p class="text-[11px] text-gray-400 break-words">${esc(textoServicio(c))} • $${Number(c.total)}</p>
         <p class="text-[11px] text-gray-400">${esc(c.telefono || 'Sin teléfono')}</p>
@@ -569,7 +569,7 @@ function renderFormAdmin() {
   const sel = CONFIG.servicios.filter((s) => estado.serviciosAdmin.includes(s.id));
   $('adm-servicios').innerHTML = CONFIG.servicios.map((s) => {
     const on = estado.serviciosAdmin.includes(s.id);
-    return `<button type="button" data-accion="servicio-admin" data-id="${s.id}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#ffc914] border-[#ffc914] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${s.nombre}</button>`;
+    return `<button type="button" data-accion="servicio-admin" data-id="${s.id}" aria-pressed="${on}" class="tactil px-2.5 py-1 rounded-full text-[11px] font-semibold border ${on ? 'bg-[#d4af37] border-[#d4af37] text-black font-bold' : 'bg-[#13151b] border-[#232732] text-gray-300'}">${s.nombre}</button>`;
   }).join('');
   const min = sel.reduce((a, s) => a + s.min, 0);
   const ocup = ocupadosDe(f);
@@ -655,7 +655,7 @@ function preguntar(titulo, texto, si) {
 }
 function notificar(msg, tipo = 'ok') {
   const el = document.createElement('div');
-  el.className = `px-4 py-2 rounded-2xl text-xs font-bold text-center shadow-xl border ${tipo === 'err' ? 'bg-red-950/95 border-red-500/50 text-red-200' : 'bg-[#151821]/95 border-[#ffc914]/50 text-[#ffd94a]'}`;
+  el.className = `px-4 py-2 rounded-2xl text-xs font-bold text-center shadow-xl border ${tipo === 'err' ? 'bg-red-950/95 border-red-500/50 text-red-200' : 'bg-[#151821]/95 border-[#d4af37]/50 text-[#f5d061]'}`;
   el.textContent = msg;
   $('toasts').replaceChildren(el);
   setTimeout(() => el.remove(), 3200);
@@ -729,7 +729,7 @@ function lanzarConfeti() {
   if (sinMovimiento()) return;
   const cv = $('canvas-fondo');
   cv.width = cv.clientWidth; cv.height = cv.clientHeight;
-  const tonos = ['#ffd94a', '#ffc914', '#ffffff', '#b8860b'];
+  const tonos = ['#f5d061', '#d4af37', '#ffffff', '#b8860b'];
   for (let i = 0; i < 60; i++) confeti.push({ x: cv.width / 2 + (Math.random() - 0.5) * 90, y: cv.height * 0.3, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 2, s: Math.random() * 4 + 2.5, c: tonos[i % 4], vida: 95 });
   if (animando) return;
   animando = true;
@@ -745,7 +745,7 @@ function lanzarConfeti() {
 
 /* ---------- imágenes (con logo de respaldo por si falta el archivo) ---------- */
 const LOGO_RESPALDO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#ffc914"/><circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-width="5"/><text x="200" y="190" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">BARBER</text><text x="200" y="240" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">FRANKS</text></svg>');
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="#d4af37"/><circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-width="5"/><text x="200" y="190" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">BARBER</text><text x="200" y="240" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="46">FRANKS</text></svg>');
 function cargarImagen(img, rutas, i = 0) {
   if (i >= rutas.length) { img.onerror = null; img.src = LOGO_RESPALDO; return; }
   img.onerror = () => cargarImagen(img, rutas, i + 1);
@@ -827,7 +827,7 @@ function arrancar() {
   if (/^https?:\/\//.test(CONFIG.domicilioAviso)) {
     const a = document.createElement('a');
     a.href = CONFIG.domicilioAviso; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.className = 'underline text-[#ffc914]'; a.textContent = 'esta ubicación en Google Maps';
+    a.className = 'underline text-[#d4af37]'; a.textContent = 'esta ubicación en Google Maps';
     $('priv-domicilio').replaceChildren(a);
   } else $('priv-domicilio').textContent = CONFIG.domicilioAviso;
   $('priv-wa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Hola, quiero ejercer mis derechos sobre mis datos personales')}`;
@@ -848,7 +848,7 @@ function arrancar() {
   let quitada = false;
   const quitarCarga = () => {
     if (quitada) return; quitada = true;
-    const resto = Math.max(0, 500 - (Date.now() - inicioCarga));
+    const resto = Math.max(0, 1400 - (Date.now() - inicioCarga));
     setTimeout(() => {
       $('pantalla-carga').querySelector('.lleno').classList.add('listo');
       setTimeout(() => { $('pantalla-carga').classList.add('fuera'); setTimeout(() => $('pantalla-carga').remove(), 700); }, 450);
