@@ -4,5 +4,8 @@
   "type": "module",
   "dependencies": {
     "@upstash/redis": "^1.34.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

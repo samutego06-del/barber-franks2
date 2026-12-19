@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 const redis = Redis.fromEnv();
 const KEY_CITAS = 'bf_citas';
@@ -25,8 +26,20 @@ const INTERVALO = 30;
 const MARGEN = 10;
 const DIAS_DESCANSO = [];   // 0 = domingo ... 6 = sábado
 const MAX_DIAS = 30;
+const MAX_CREAR = 10;       // citas nuevas por IP cada hora (Frank no tiene límite)
 const MAX_FALLOS = 10;      // contraseñas incorrectas por IP cada 15 minutos
 
+/* Compara contraseñas sin dar pistas por el tiempo de respuesta */
+const igual = (a, b) => timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
+/* Pase de sesión para Frank: firmado con su contraseña, dura 12 horas y no se puede inventar */
+const DURACION_SESION = 12 * 3600 * 1000;
+const firmar = (exp) => createHmac('sha256', createHash('sha256').update('bf|' + (process.env.ADMIN_PASSWORD || '')).digest()).update(String(exp)).digest('hex');
+const crearToken = () => { const exp = Date.now() + DURACION_SESION; return `${exp}.${firmar(exp)}`; };
+function tokenValido(t) {
+  if (!process.env.ADMIN_PASSWORD || typeof t !== 'string') return false;
+  const [exp, f] = t.split('.');
+  return Number(exp) > Date.now() && Boolean(f) && igual(f, firmar(exp));
+}
 const dos = (n) => String(n).padStart(2, '0');
 const aMin = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const aHora = (m) => `${dos(Math.floor(m / 60))}:${dos(m % 60)}`;
@@ -54,28 +67,13 @@ async function conCandado(tarea) {
   throw new Error('OCUPADO_EL_SERVIDOR');
 }
 
-/* Aviso a Frank por Telegram. Solo funciona si existen las dos variables en Vercel */
-async function avisar(titulo, c) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return;
-  const fecha = new Date(c.fecha + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const text = `${titulo}\n${c.cliente} • ${c.telefono || 'sin teléfono'}\n${fecha}, ${c.hora} h\n${(c.servicios || []).join(' + ')} • $${c.total}`;
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text }), signal: AbortSignal.timeout(3000)
-    });
-    if (!r.ok) console.error('Telegram respondió', r.status);
-  } catch (e) { console.error('No se pudo avisar por Telegram:', e.name); }
-}
-
 /* Arma la cita en el servidor: nunca se guarda tal cual llega del celular */
 function armarCita(c, deFrank) {
-  if (!c || typeof c !== 'object') return { error: 'DATOS' };
+  if (!c || typeof c !== 'object' || [c.id, c.cliente, c.fecha, c.hora].some((v) => typeof v !== 'string') || (c.telefono != null && typeof c.telefono !== 'string')) return { error: 'DATOS' };
   const nombre = String(c.cliente || '').trim().replace(/\s+/g, ' ');
   const telefono = String(c.telefono || '').trim();
   const digitos = soloDigitos(telefono);
-  const servicios = Array.isArray(c.servicios) ? [...new Set(c.servicios)] : [];
+  const servicios = Array.isArray(c.servicios) && c.servicios.every((x) => typeof x === 'string') ? [...new Set(c.servicios)] : [];
   const estilos = Array.isArray(c.estilos) ? [...new Set(c.estilos)].filter((e) => ESTILOS.includes(e)) : [];
   if (!/^[A-Z2-9]{10}$/.test(c.id) || nombre.length < 2 || nombre.length > 60) return { error: 'DATOS' };
   const sinTelefono = deFrank && !telefono;
@@ -107,22 +105,21 @@ function armarCita(c, deFrank) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'METODO' });
 
-  const { op, clave, ...datos } = req.body || {};
+  const { op, clave, token, ...datos } = req.body || {};
   const adminClave = process.env.ADMIN_PASSWORD;
 
+  const ip = String(req.headers['x-forwarded-for'] || 'sin-ip').split(',')[0].trim();
   try {
-    let esAdmin = false;
-    if (clave) {
-      const ip = String(req.headers['x-forwarded-for'] || 'sin-ip').split(',')[0].trim();
-      const llave = `bf_fallos:${ip}`;
-      if (Number(await redis.get(llave)) >= MAX_FALLOS) return res.status(429).json({ error: 'DEMASIADOS_INTENTOS' });
-      esAdmin = Boolean(adminClave) && clave === adminClave;
-      if (!esAdmin && (await redis.incr(llave)) === 1) await redis.expire(llave, 900);
-    }
+    const esAdmin = tokenValido(token);
 
     if (op === 'login') {
-      if (!esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
-      return res.status(200).json({ ok: true });
+      const llave = `bf_fallos:${ip}`;
+      if (Number(await redis.get(llave)) >= MAX_FALLOS) return res.status(429).json({ error: 'DEMASIADOS_INTENTOS' });
+      if (!(adminClave && clave && igual(clave, adminClave))) {
+        if ((await redis.incr(llave)) === 1) await redis.expire(llave, 900);
+        return res.status(401).json({ error: 'NO_ADMIN' });
+      }
+      return res.status(200).json({ ok: true, token: crearToken() });
     }
 
     if (op === 'estado') {
@@ -144,6 +141,11 @@ export default async function handler(req, res) {
     }
 
     if (op === 'crear') {
+      if (!esAdmin) {
+        const k = `bf_crear:${ip}`, n = await redis.incr(k);
+        if (n === 1) await redis.expire(k, 3600);
+        if (n > MAX_CREAR) return res.status(429).json({ error: 'DEMASIADAS' });
+      }
       const { cita, error } = armarCita(datos.cita, esAdmin);
       if (error) return res.status(400).json({ error });
 
@@ -173,7 +175,6 @@ export default async function handler(req, res) {
         await redis.set(KEY_CITAS, citas.filter((c) => !esVieja(c)));
         return [200, { ok: true }];
       });
-      if (codigo === 200 && !esAdmin) await avisar('✂️ Nueva cita', cita);
       return res.status(codigo).json(cuerpo);
     }
 
@@ -182,7 +183,6 @@ export default async function handler(req, res) {
       if (!['confirmada', 'asistio', 'cancelada'].includes(nuevo)) return res.status(400).json({ error: 'DATOS' });
       if (nuevo !== 'cancelada' && !esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
 
-      let cancelada = null;
       const [codigo, cuerpo] = await conCandado(async () => {
         const citas = (await redis.get(KEY_CITAS)) || [];
         const cita = citas.find((c) => c.id === datos.id);
@@ -191,10 +191,8 @@ export default async function handler(req, res) {
         if (cita.estado === 'cancelada' || (!esAdmin && cita.estado !== 'confirmada')) return [409, { error: 'ESTADO' }];
         cita.estado = nuevo;
         await redis.set(KEY_CITAS, citas);
-        if (nuevo === 'cancelada' && !esAdmin) cancelada = cita;
         return [200, { ok: true }];
       });
-      if (cancelada) await avisar('❌ Cita cancelada', cancelada);
       return res.status(codigo).json(cuerpo);
     }
 
