@@ -34,3 +34,8 @@ Las visitas ya se cuentan por número de teléfono. Si un cliente cambia de celu
 ## Dominio propio
 Vercel → tu proyecto → Settings → Domains. Después cambia la dirección en `index.html`
 (og:url, og:image y el bloque de datos de Google) por tu dominio nuevo.
+
+## App instalable
+La página se puede instalar como app (Android: aparece el botón "Instalar en celular"; iPhone: Safari → Compartir → "Agregar a inicio").
+Archivos: `sw.js` (funciona sin internet para ver la página) e `icon-*.png`. Las citas siempre se consultan en línea.
+Si cambias `app.js` o `index.html`, el celular recibe la versión nueva al abrir con internet.

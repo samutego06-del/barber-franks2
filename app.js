@@ -144,6 +144,30 @@ function iniciarLuz() {
   }, { passive: true });
 }
 
+/* ---------- app instalable, sin internet, compartir ---------- */
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; });
+window.addEventListener('appinstalled', () => { promptInstalar = null; notificar('¡App instalada!'); });
+function registrarApp() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  window.addEventListener('offline', () => notificar('Sin internet. Revisa tu conexión.', 'err'));
+  window.addEventListener('online', () => { notificar('Conexión recuperada.'); nube.sincronizar(); });
+}
+async function instalarApp() {
+  if (!promptInstalar) return abrirModal('modal-instalar-box');
+  promptInstalar.prompt();
+  await promptInstalar.userChoice.catch(() => {});
+  promptInstalar = null;
+}
+async function compartirSitio() {
+  const info = { title: 'Barber Franks', text: 'Reserva tu corte con Frank en línea.', url: location.origin + '/' };
+  try {
+    if (navigator.share) return await navigator.share(info);
+    await navigator.clipboard.writeText(info.url);
+    notificar('Enlace copiado.');
+  } catch (e) { if (e.name !== 'AbortError') notificar('No se pudo compartir.', 'err'); }
+}
+
 /* ---------- visor de fotos ---------- */
 const lb = { i: 0 };
 function mostrarFoto(dir = 0) {
@@ -161,6 +185,7 @@ function abrirFoto(i) {
   $('lightbox').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   mostrarFoto(0);
+  $('lightbox').querySelector('.lb-x').focus();
 }
 function cerrarFoto() { $('lightbox').classList.add('hidden'); document.body.style.overflow = ''; }
 const fotoAbierta = () => !$('lightbox').classList.contains('hidden');
@@ -576,7 +601,10 @@ function renderCitas() {
         <span class="text-xs font-bold text-white block truncate">${fechaLegible(x.fecha)}</span>
         <span class="text-[11px] text-gray-400 block truncate">${esc(x.servicios.join(' + '))} • $${Number(x.total)}</span>
       </button>
-      <button type="button" data-accion="cancelar" data-id="${esc(x.id)}" class="tactil shrink-0 px-2.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[10px] font-bold">Cancelar</button>
+      <div class="shrink-0 flex flex-col gap-1.5">
+        <button type="button" data-accion="reprogramar" data-id="${esc(x.id)}" class="tactil px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/15 text-gray-200 text-[10px] font-bold">Reprogramar</button>
+        <button type="button" data-accion="cancelar" data-id="${esc(x.id)}" class="tactil px-2.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[10px] font-bold">Cancelar</button>
+      </div>
     </div>`).join('')
     : `<p class="text-center text-xs text-gray-500 py-6 bg-[#13151b] rounded-2xl border border-[#232732]">No tienes citas próximas.</p>`;
 }
@@ -681,6 +709,9 @@ function renderAdmin() {
     class="tactil py-2 rounded-xl border text-[11px] font-bold ${conCita.has(h) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : bloqueos.has(h) ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-black/40 border-white/10 text-gray-300 hover:border-[#d4af37]'}">${hora12(h).replace(' ', '')}</button>`).join('');
   const hayLibres = turnosDelDia().some((h) => !conCita.has(h) && !bloqueos.has(h));
   $('btn-bloquear-dia').textContent = hayLibres ? 'Cerrar día completo' : 'Reabrir día';
+  const prox = f === ahora().fecha ? citas.find((c) => c.estado !== 'asistio' && aMin(c.hora) + (Number(c.duracion) || 30) > ahora().min) : null;
+  $('adm-proximo').classList.toggle('hidden', !prox);
+  if (prox) $('adm-proximo').innerHTML = `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#d4af37]">Siguiente cliente</span><p class="text-sm font-bold text-white mt-0.5">${hora12(prox.hora)} • ${esc(prox.cliente)}</p><p class="text-[11px] text-gray-400">${esc(cuentaRegresiva(prox))} • ${esc(textoServicio(prox))}</p>`;
   renderFormAdmin();
   $('adm-lista-clientes').innerHTML = citas.length ? citas.map((c) => {
     let tel = String(c.telefono || '').replace(/\D/g, '');
@@ -791,6 +822,28 @@ async function descargarRespaldo() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     notificar('Respaldo descargado. Guárdalo en un lugar seguro.');
   } catch (e) { console.error(e); notificar('No se pudo descargar el respaldo.', 'err'); }
+}
+
+async function reprogramarCita(id) {
+  const c = estado.citas.find((x) => x.id === id);
+  if (!c || !(await preguntar('¿Cambiar tu horario?', 'Se cancela esta cita y eliges otro horario.', 'Sí, cambiar'))) return;
+  try {
+    await datos.cambiarEstado(c, 'cancelada');
+    const ids = CONFIG.servicios.filter((s) => c.servicios.includes(s.nombre)).map((s) => s.id);
+    if (ids.length) estado.servicios = ids;
+    estado.hora = ''; estado.fechaElegida = false;
+    irAPaso(2);
+    notificar('Elige tu nuevo horario.');
+  } catch (e) { console.error(e); datos.sincronizar(); notificar('No se pudo cambiar la cita.', 'err'); }
+}
+async function borrarDatos() {
+  if (!(await preguntar('¿Borrar tus datos?', 'Se quitan tu nombre, teléfono y citas guardadas de este celular. Las citas ya hechas siguen en la agenda.', 'Sí, borrar'))) return;
+  try { [CLIENTE_KEY, IDS_KEY, VINC_KEY, 'bf_premio_avisado'].forEach((k) => localStorage.removeItem(k)); } catch (_) {}
+  estado.citas = []; estado.paseId = null; estado.visitas = 0;
+  $('inp-nombre').value = ''; $('inp-telefono').value = ''; $('inp-nombre').style.borderColor = ''; avisoTelefono();
+  await nube.sincronizar();
+  refrescar();
+  notificar('Datos borrados de este celular.');
 }
 
 let resolver = null, focoPrevio = null;
@@ -990,11 +1043,14 @@ const ACCIONES = {
   compartir: compartirPase,
   logo: () => { vibrar([15, 25, 15]); lanzarConfeti(); },
   admin: abrirAdmin,
-  instalar: () => abrirModal('modal-instalar-box'),
+  instalar: instalarApp,
   privacidad: () => abrirModal('modal-privacidad-box'),
   galeria: () => abrirModal('modal-galeria-box'),
   'vincular-abrir': () => { abrirModal('modal-vincular-box'); setTimeout(() => $('vinc-tel').focus(), 60); },
   respaldo: descargarRespaldo,
+  'compartir-sitio': compartirSitio,
+  reprogramar: (el) => reprogramarCita(el.dataset.id),
+  'borrar-datos': borrarDatos,
   cerrar: () => cerrarModales(false),
   si: () => cerrarModales(true),
   'servicio-admin': (el) => {
@@ -1017,6 +1073,15 @@ function arrancar() {
     if (el && !el.disabled) { ACCIONES[el.dataset.accion]?.(el); pop(el); }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const cont = fotoAbierta() ? $('lightbox') : !$('modal-overlay').classList.contains('hidden') ? document.querySelector('#modal-overlay > div:not(.hidden)') : null;
+      const f = cont ? [...cont.querySelectorAll('button:not([disabled]), input, a[href]')].filter((n) => n.offsetParent !== null) : [];
+      if (f.length) {
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    }
     if (fotoAbierta()) { if (e.key === 'Escape') cerrarFoto(); else if (e.key === 'ArrowLeft') mostrarFoto(-1); else if (e.key === 'ArrowRight') mostrarFoto(1); return; }
     if (e.key === 'Escape') cerrarModales(false);
   });
@@ -1053,7 +1118,7 @@ function arrancar() {
     c.classList.remove('hidden');
     $('galeria-fotos').innerHTML = CONFIG.galeria.map((f, i) => `<img src="${esc(encodeURI(f))}" alt="Corte ${i + 1} de Barber Franks" loading="lazy" />`).join('');
   }
-  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D(); iniciarOndas(); iniciarLuz();
+  iniciarSlider(); iniciarSwipe(); iniciarTarjetas3D(); iniciarOndas(); iniciarLuz(); registrarApp();
   renderServicios();
   refrescar();
   /* Pantalla de carga: se quita al conocer la agenda (mínimo 1.4 s, máximo 5 s) */
