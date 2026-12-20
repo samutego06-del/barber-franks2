@@ -19,6 +19,17 @@ Hazlo en `app.js` (bloque CONFIG) y también en `api/agenda.js`.
 3. Haz "Redeploy". Cada cita nueva o cancelada le llegará por correo.
    (Para enviar a otros correos, verifica tu dominio en Resend y agrega `MAIL_FROM`.)
 
+## Cambios de esta versión
+- El paquete `@vercel/functions` (ya está en `package.json`) hace que el cliente no espere el correo. Vercel lo instala solo al publicar.
+- Un cliente solo puede reservar "Reservación de Cita". Frank, desde su panel, puede anotar cualquier servicio.
+- "Reprogramar" ya no cancela la cita hasta que la nueva queda guardada.
+- Límites por IP: 10 citas por hora y 30 por día. Para evitar citas falsas de verdad haría falta verificar el teléfono (por ejemplo, que el cliente confirme por WhatsApp).
+- La página consulta la agenda cada 60 segundos (antes 30) y con un solo comando a Upstash (antes dos).
+- Limpieza automática: las citas canceladas o sin asistencia pasan al archivo a los 90 días; las visitas a los 180 (siguen contando para los sellos como un conteo por teléfono); el archivo se borra al año.
+
+## Borrar los datos de un cliente (derechos ARCO)
+En el panel de Frank, al final, "Borrar datos de un cliente": escribe su teléfono y se borran sus citas, el archivo y sus sellos.
+
 ## Respaldo
 En el panel de Frank hay un botón "Descargar respaldo de la agenda". Descárgalo una vez por semana.
 El archivo trae nombres y teléfonos: guárdalo en un lugar privado. Activa también los respaldos de Upstash si tu plan los incluye.

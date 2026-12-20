@@ -50,7 +50,9 @@ const estado = {
   soloLibres: false,
   citas: [],        // citas de este cliente
   agenda: [],       // todas las citas (solo panel de Frank)
-  serviciosAdmin: ['corte-normal'],
+  serviciosAdmin: [CONFIG.servicios[0].id],
+  reprogramarId: null,   // cita que se cambia (se cancela solo cuando la nueva queda guardada)
+  pendiente: null,       // { id, fecha, hora } de una cita enviada que no sabemos si se guardó (para reintentar sin duplicar)
   ocupados: [],     // bloques ocupados: sin datos personales
   paseId: null,
   enviando: false,
@@ -286,7 +288,7 @@ const nube = {
   ids() { return leer(IDS_KEY, []); },
   async cargar() {
     await this.sincronizar();
-    setInterval(() => { if (!document.hidden) this.sincronizar(); }, 30000);
+    setInterval(() => { if (!document.hidden) this.sincronizar(); }, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sincronizar(); });
   },
   async sincronizar() {
@@ -312,8 +314,8 @@ const nube = {
       else if (!estado.falloNube && (++this.fallos >= 3 || !estado.listo)) fallo(e);
     }
   },
-  async crear(cita) {
-    await this.api('crear', { cita });
+  async crear(cita, reemplaza) {
+    await this.api('crear', { cita, reemplaza: reemplaza || undefined });
     escribir(IDS_KEY, [...new Set([...this.ids(), cita.id])]);
     if (!estado.citas.some((c) => c.id === cita.id)) estado.citas = [...estado.citas, cita];
     this.sincronizar();
@@ -374,6 +376,7 @@ function irAPaso(num, cortina) {
   if (num === 3 && !(estado.hora && disponible(estado.fecha, estado.hora, duracion()))) num = 2;
   const activar = () => {
     if (estado.paso === 5 && num !== 5) nube.salirAdmin();
+    if (num === 0 || num === 4 || num === 5) estado.reprogramarId = null;   // salió del cambio de horario sin confirmar: la cita vieja se queda
     estado.paso = num;
     document.querySelectorAll('.vista-paso').forEach((s) => s.classList.toggle('activa', s.id === `paso-${num}`));
     $('barra-progreso-top').style.width = ['15%', '40%', '68%', '90%', '100%', '100%'][num];
@@ -453,13 +456,15 @@ function renderServicios() {
 }
 
 function renderResumen() {
-  $('resumen-p2-serv').textContent = `${elegidos().map((s) => s.nombre).join(' + ')} • ${duracion()} min`;
+  $('resumen-p2-serv').textContent = `${estado.reprogramarId ? 'Cambiando horario • ' : ''}${elegidos().map((s) => s.nombre).join(' + ')} • ${duracion()} min`;
 }
 
 const DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 function htmlDias(seleccion, accion, bloquearDescanso) {
   const hoy = ahora().fecha;
-  return Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
+  /* Huecos al inicio para que en computadora cada día caiga en su columna (DOM a SÁB). En celular no se ven */
+  const relleno = '<span class="dia-vacio" aria-hidden="true"></span>'.repeat(fechaObj(hoy).getDay());
+  return relleno + Array.from({ length: CONFIG.diasVisibles }, (_, i) => {
     const iso = sumarDias(hoy, i), d = fechaObj(iso), sel = iso === seleccion, off = bloquearDescanso && descansa(iso);
     const libres = accion === 'dia' && estado.listo && !descansa(iso) ? libresDe(iso, duracion() || 30).length : -1;
     const punto = libres < 0 ? '' : `<span aria-hidden="true" style="width:5px;height:5px;border-radius:50%;margin-top:3px;background:${libres > 8 ? '#34d399' : libres > 0 ? '#fbbf24' : '#f87171'}"></span>`;
@@ -475,7 +480,11 @@ function pintarCarrusel(id, html) {
   c.scrollLeft = x;
 }
 function renderDias() {
-  $('etiqueta-mes').textContent = fechaObj(estado.fecha).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  /* Los 30 días pueden cruzar de mes: se muestra el rango completo */
+  const hoy = ahora().fecha, ini = fechaObj(hoy), fin = fechaObj(sumarDias(hoy, CONFIG.diasVisibles - 1));
+  const mes = (d, anio) => d.toLocaleDateString('es-MX', anio ? { month: 'long', year: 'numeric' } : { month: 'long' });
+  $('etiqueta-mes').textContent = ini.getMonth() === fin.getMonth() && ini.getFullYear() === fin.getFullYear()
+    ? mes(ini, true) : `${mes(ini, ini.getFullYear() !== fin.getFullYear())} – ${mes(fin, true)}`;
   pintarCarrusel('carrusel-dias', htmlDias(estado.fecha, 'dia', true));
 }
 
@@ -530,7 +539,10 @@ async function confirmarReserva() {
 
   estado.enviando = true;
   $('txt-btn-confirmar').textContent = 'Confirmando…';
-  const id = nuevoId();
+  /* Si el intento anterior se cortó sin saber si se guardó, se reintenta con el mismo id para no duplicar */
+  const p = estado.pendiente;
+  const id = p && p.fecha === estado.fecha && p.hora === estado.hora ? p.id : nuevoId();
+  estado.pendiente = { id, fecha: estado.fecha, hora: estado.hora };
   const cita = {
     id, codigo: 'BF-' + id.slice(0, 5), cliente: nombre, telefono,
     fecha: estado.fecha, hora: estado.hora,
@@ -540,17 +552,20 @@ async function confirmarReserva() {
   };
   try {
     estado.paseId = id;
-    await datos.crear(cita);
+    await datos.crear(cita, estado.reprogramarId);
     escribir(CLIENTE_KEY, { nombre, telefono });
     estado.hora = ''; estado.estilos = []; estado.fechaElegida = false;
+    estado.pendiente = null; estado.reprogramarId = null;
     vibrar([20, 35, 30]);
     irAPaso(4, ['¡CITA APARTADA!', 'BARBER FRANKS']);
     setTimeout(lanzarConfeti, 450);
     return true;
   } catch (e) {
     estado.paseId = null;
+    if (['OCUPADO', 'PASADO', 'LIMITE', 'DATOS', 'DEMASIADAS'].includes(e.message)) estado.pendiente = null;   // el servidor respondió que no: el próximo intento es nuevo
     if (e.message === 'OCUPADO' || e.message === 'PASADO') { notificar(e.message === 'OCUPADO' ? 'Ese horario se acaba de ocupar. Elige otro.' : 'Ese horario ya pasó. Elige otro.', 'err'); estado.hora = ''; datos.sincronizar(); irAPaso(2); }
     else if (e.message === 'LIMITE') notificar('Ya tienes 3 citas próximas con ese teléfono. Cancela una o escríbenos por WhatsApp.', 'err');
+    else if (e.message === 'DEMASIADAS') notificar('Se hicieron muchas citas desde esta conexión. Escríbenos por WhatsApp.', 'err');
     else { console.error(e); notificar('No se pudo confirmar. Revisa tu conexión o usa WhatsApp.', 'err'); }
     return false;
   } finally {
@@ -602,7 +617,7 @@ function renderCitas() {
         <span class="text-[11px] text-gray-400 block truncate">${esc(x.servicios.join(' + '))} • $${Number(x.total)}</span>
       </button>
       <div class="shrink-0 flex flex-col gap-1.5">
-        <button type="button" data-accion="reprogramar" data-id="${esc(x.id)}" class="tactil px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/15 text-gray-200 text-[10px] font-bold">Reprogramar</button>
+        <button type="button" data-accion="reprogramar" data-id="${esc(x.id)}" class="tactil px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-gray-200 text-[10px] font-bold">Reprogramar</button>
         <button type="button" data-accion="cancelar" data-id="${esc(x.id)}" class="tactil px-2.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[10px] font-bold">Cancelar</button>
       </div>
     </div>`).join('')
@@ -812,6 +827,18 @@ async function recuperarSellos() {
   catch (e) { notificar(e.message === 'NO_ENCONTRADO' ? 'No encontramos esa cita con ese teléfono.' : e.message === 'DEMASIADOS_INTENTOS' ? 'Demasiados intentos. Intenta en una hora.' : 'No se pudo. Intenta de nuevo.', 'err'); }
   finally { btn.disabled = false; }
 }
+/* Derechos ARCO: Frank borra todo lo de un cliente (citas, archivo y sellos guardados) */
+async function borrarCliente() {
+  const t = limpiarTel($('adm-borrar-tel').value);
+  if (!telValido(t)) return notificar('Escribe el teléfono a 10 dígitos.', 'err');
+  if (!(await preguntar('¿Borrar los datos de este cliente?', `Se borran todas sus citas, visitas y sellos del teléfono ${t}. No se puede deshacer.`, 'Sí, borrar'))) return;
+  try {
+    const r = await nube.api('borrar-cliente', { telefono: t });
+    $('adm-borrar-tel').value = '';
+    notificar(r.borradas ? `Datos borrados (${r.borradas} registros).` : 'No había citas con ese teléfono.');
+    await datos.sincronizar();
+  } catch (e) { console.error(e); notificar('No se pudo borrar. Intenta de nuevo.', 'err'); }
+}
 async function descargarRespaldo() {
   try {
     const datosRespaldo = await nube.api('respaldo');
@@ -826,15 +853,13 @@ async function descargarRespaldo() {
 
 async function reprogramarCita(id) {
   const c = estado.citas.find((x) => x.id === id);
-  if (!c || !(await preguntar('¿Cambiar tu horario?', 'Se cancela esta cita y eliges otro horario.', 'Sí, cambiar'))) return;
-  try {
-    await datos.cambiarEstado(c, 'cancelada');
-    const ids = CONFIG.servicios.filter((s) => c.servicios.includes(s.nombre)).map((s) => s.id);
-    if (ids.length) estado.servicios = ids;
-    estado.hora = ''; estado.fechaElegida = false;
-    irAPaso(2);
-    notificar('Elige tu nuevo horario.');
-  } catch (e) { console.error(e); datos.sincronizar(); notificar('No se pudo cambiar la cita.', 'err'); }
+  if (!c || !(await preguntar('¿Cambiar tu horario?', 'Elige otro horario. Tu cita actual se queda hasta que confirmes la nueva.', 'Sí, cambiar'))) return;
+  const ids = CONFIG.servicios.filter((s) => c.servicios.includes(s.nombre)).map((s) => s.id);
+  if (ids.length) estado.servicios = ids;
+  estado.reprogramarId = c.id; estado.pendiente = null;
+  estado.hora = ''; estado.fechaElegida = false;
+  irAPaso(2);
+  notificar('Elige tu nuevo horario.');
 }
 async function borrarDatos() {
   if (!(await preguntar('¿Borrar tus datos?', 'Se quitan tu nombre, teléfono y citas guardadas de este celular. Las citas ya hechas siguen en la agenda.', 'Sí, borrar'))) return;
@@ -1091,6 +1116,8 @@ function arrancar() {
   $('form-confirmar').addEventListener('submit', (e) => { e.preventDefault(); document.activeElement.blur(); });
   $('form-walkin').addEventListener('submit', (e) => { e.preventDefault(); guardarCitaAdmin(); });
   $('form-login').addEventListener('submit', (e) => { e.preventDefault(); entrarAdmin(); });
+  $('form-borrar-cliente').addEventListener('submit', (e) => { e.preventDefault(); borrarCliente(); });
+  $('adm-borrar-tel').addEventListener('input', (e) => { const t = limpiarTel(e.target.value); if (e.target.value !== t) e.target.value = t; });
   $('form-vincular').addEventListener('submit', (e) => { e.preventDefault(); recuperarSellos(); });
   $('inp-nombre').addEventListener('input', (e) => { e.target.style.borderColor = e.target.value.trim().length >= 2 ? '#34d399' : ''; });
   let lbx = 0;

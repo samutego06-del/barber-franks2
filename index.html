@@ -31,8 +31,7 @@
   <style>
     :root { --dorado:#d4af37; --dorado-brillo:#f5d061; --dorado-oscuro:#9a7b1c; --fondo:#090a0d; --texto:#f5f5f7; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin:0; background-color:#050608; color:var(--texto); font-family:'DM Sans',sans-serif; min-height:100dvh; display:flex; justify-content:center; overflow-x:hidden; }
-    .font-editorial { font-family:'Cormorant Garamond',serif; letter-spacing:0.02em; }
+    body { margin:0; background-color:#050608; color:var(--texto); font-family:'Archivo',system-ui,sans-serif; min-height:100dvh; display:flex; justify-content:center; overflow-x:hidden; }
     .app-shell { position:relative; width:100%; max-width:440px; min-height:100dvh; background:radial-gradient(circle at 50% 12%, rgba(212,175,55,0.14), transparent 52%), var(--fondo); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 60px rgba(0,0,0,0.85); }
     @media (min-width:500px) { .app-shell { min-height:94dvh; margin:3dvh 0; border-radius:36px; border:1px solid rgba(212,175,55,0.25); } }
     #cortina-barrido { position:absolute; inset:0; z-index:60; background:linear-gradient(155deg,#f3ce5e 0%,#d4af37 48%,#8f6d13 100%); color:#090a0d; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; text-align:center; transform:translateX(105%); pointer-events:none; }
@@ -46,6 +45,7 @@
     .tactil:active { transform:scale(.97); }
     .sin-scroll::-webkit-scrollbar { display:none; }
     .sin-scroll { -ms-overflow-style:none; scrollbar-width:none; }
+    .dia-vacio { display:none; }
     #barra-progreso-top { position:absolute; bottom:0; left:0; height:2px; background:linear-gradient(90deg,var(--dorado-oscuro),var(--dorado-brillo)); transition:width .45s cubic-bezier(.22,1,.36,1); box-shadow:0 0 10px rgba(245,208,97,.7); }
     .slider-confirmar { position:relative; height:56px; border-radius:18px; background:#141720; border:1px solid rgba(212,175,55,.45); overflow:hidden; user-select:none; touch-action:pan-y; }
     .slider-relleno { position:absolute; inset:0 auto 0 0; width:52px; background:linear-gradient(90deg,rgba(212,175,55,.2),rgba(245,208,97,.45)); pointer-events:none; }
@@ -167,6 +167,7 @@
       #horas-manana, #horas-tarde { grid-template-columns:repeat(4, minmax(0,1fr)); }
       #carrusel-dias, #adm-carrusel-dias { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); overflow:visible; }
       #carrusel-dias > button, #adm-carrusel-dias > button { width:auto; }
+      .dia-vacio { display:block; }
 
       #paso-3 > div:first-child { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto auto 1fr; gap:14px 36px; align-content:start; }
       #paso-3 > div:first-child > * { margin:0 !important; grid-column:1; }
@@ -662,6 +663,13 @@
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block mb-1.5">Clientes del Día</span>
           <div id="adm-lista-clientes" class="space-y-2"></div>
         </div>
+
+        <form id="form-borrar-cliente" class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
+          <span class="text-[11px] font-bold text-white block">Borrar datos de un cliente</span>
+          <p class="text-[10px] text-gray-400">Si un cliente pide que borres sus datos, escribe su teléfono. Se borran sus citas, visitas y sellos.</p>
+          <input type="tel" id="adm-borrar-tel" inputmode="numeric" placeholder="Teléfono a 10 dígitos" aria-label="Teléfono del cliente a borrar" maxlength="16" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
+          <button type="submit" class="tactil w-full py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold">Borrar datos de este cliente</button>
+        </form>
       </div>
       <div class="pt-3">
         <button type="button" data-accion="respaldo" class="tactil w-full py-3 mb-2 rounded-2xl bg-white/5 border border-white/10 text-xs font-bold text-white">Descargar respaldo de la agenda</button>
@@ -711,6 +719,7 @@
           <p><strong class="text-[#d4af37]">Datos que pedimos:</strong> tu nombre y tu teléfono de WhatsApp, además de la fecha, hora y servicio de tu cita. No pedimos datos sensibles.</p>
           <p><strong class="text-[#d4af37]">Para qué los usamos:</strong> apartar y administrar tu cita, avisarte o recordártela por WhatsApp y llevar tu tarjeta de cliente frecuente.</p>
           <p><strong class="text-[#d4af37]">Con quién:</strong> no vendemos ni compartimos tus datos. Se guardan en servicios de internet que usamos para operar esta página.</p>
+          <p><strong class="text-[#d4af37]">Cuánto tiempo los guardamos:</strong> tus citas canceladas o sin asistencia, 90 días; tus citas a las que sí asististe, 6 meses con todos tus datos. Después solo queda un conteo de visitas ligado a tu teléfono (para tu tarjeta de cliente frecuente) y una copia de respaldo que se borra al año. Si nos pides borrar tus datos, Frank los elimina.</p>
           <p><strong class="text-[#d4af37]">Tus derechos:</strong> puedes pedir acceder a tus datos, corregirlos, borrarlos u oponerte a su uso (derechos ARCO) escribiendo por <a id="priv-wa" href="#" target="_blank" rel="noopener noreferrer" class="underline text-[#d4af37]">WhatsApp</a>.</p>
           <p><strong class="text-[#d4af37]">Cambios:</strong> si este aviso cambia, lo publicaremos en esta misma página. Última actualización: diciembre de 2026.</p>
         </div>
