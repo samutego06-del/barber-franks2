@@ -180,8 +180,7 @@
 
       #paso-5 > div:first-child { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; align-items:start; }
       #paso-5 > div:first-child > * { margin:0 !important; grid-column:1 / -1; }
-      #paso-5 > div:first-child > div:nth-child(4) { grid-column:1; }
-      #form-walkin { grid-column:2 !important; }
+      #paso-5 > div:first-child > [data-adm-tab="horarios"], #form-walkin, #form-borrar-cliente { max-width:620px; }
       #adm-lista-clientes { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
       #adm-lista-clientes > * { margin:0 !important; }
       #adm-lista-clientes > p { grid-column:1 / -1; }
@@ -259,10 +258,62 @@
   #rev-hora-grande, #tk-hora, #tk-fecha, [data-accion="hora"], .font-mono, #adm-stat-citas, #adm-stat-ingresos { font-variant-numeric:tabular-nums; }
   * { scrollbar-width:thin; scrollbar-color:#2a2d38 transparent; }
   [class*="bg-[#13151b]"] { box-shadow:inset 0 1px 0 rgba(255,255,255,.04); }
+  /* ---------- Interactividad extra ---------- */
+  html, body { overscroll-behavior-y:contain; }
+  .spinner-btn { display:inline-block; width:14px; height:14px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:giro .7s linear infinite; margin-right:6px; vertical-align:-2px; }
+  @keyframes giro { to { transform:rotate(360deg); } }
+  button.btn-cargando { pointer-events:none; opacity:.85; }
+  .oculto { display:none !important; }
+  /* indicador deslizante del menú */
+  #nav-principal { position:relative; }
+  #nav-indicador { position:absolute; bottom:0; left:0; width:0; height:2px; border-radius:2px; background:var(--dorado); box-shadow:0 0 8px rgba(245,208,97,.6); transition:left .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), opacity .2s; pointer-events:none; }
+  header button[id^="nav-"].text-\[\#d4af37\] { border-bottom-color:transparent; }
+  /* pestañas con pastilla que se desliza */
+  .segmentos { display:flex; gap:4px; padding:4px; border-radius:14px; background:#13151b; border:1px solid #232732; position:relative; overflow-x:auto; scrollbar-width:none; }
+  .segmentos::-webkit-scrollbar { display:none; }
+  .segmentos button { flex:1 0 auto; position:relative; z-index:1; padding:8px 10px; border-radius:10px; font-size:11px; font-weight:800; letter-spacing:.04em; color:#9ca3af; transition:color .2s; white-space:nowrap; }
+  .segmentos button:hover { color:#f5f5f7; }
+  .segmentos button[aria-selected="true"] { color:#090a0d; }
+  .segmentos .seg-pill { position:absolute; top:4px; bottom:4px; left:0; width:0; border-radius:10px; background:linear-gradient(135deg,var(--dorado-brillo),var(--dorado)); box-shadow:0 2px 10px rgba(212,175,55,.35); transition:left .3s cubic-bezier(.22,1,.36,1), width .3s cubic-bezier(.22,1,.36,1); z-index:0; }
+  .segmentos small { font-weight:700; opacity:.75; margin-left:4px; font-size:10px; }
+  #tabs-franja { margin-top:2px; }
+  .franja-oculta { display:none; }
+  @media (min-width:900px) { #tabs-franja { display:none; } #grupo-manana, #grupo-tarde { display:block !important; } }
+  /* esqueletos de carga */
+  .esqueleto { height:44px; border-radius:10px; border:1px solid #232732; background:linear-gradient(90deg,#13151b 25%,#1c2029 37%,#13151b 63%); background-size:400% 100%; animation:brilloEsq 1.4s ease infinite; }
+  @keyframes brilloEsq { 0% { background-position:100% 50%; } 100% { background-position:0 50%; } }
+  /* barra de conexión y recargar jalando */
+  #barra-red { position:fixed; top:0; left:0; right:0; z-index:90; transform:translateY(-100%); transition:transform .3s ease; padding:6px 12px; padding-top:max(6px, env(safe-area-inset-top)); text-align:center; font-size:12px; font-weight:800; color:#fff; }
+  #barra-red.visible { transform:none; } #barra-red.off { background:#991b1b; } #barra-red.on { background:#047857; }
+  #ptr { position:fixed; top:0; left:50%; width:40px; height:40px; margin-left:-20px; z-index:85; border-radius:50%; background:#151821; border:1px solid rgba(212,175,55,.6); color:#f5d061; display:flex; align-items:center; justify-content:center; transform:translateY(-60px); opacity:0; pointer-events:none; }
+  .toast-accion { pointer-events:auto; }
+  .toast-accion button { margin-left:12px; text-decoration:underline; color:#fff; font-weight:800; padding:2px 4px; }
+  /* gestos y ayudas según el dispositivo */
+  #lista-mis-citas > div { touch-action:pan-y; transition:transform .25s ease, border-color .2s ease; }
+  .tactil-solo { display:none; } @media (hover:none) { .tactil-solo { display:block; } }
+  .atajo-pc { display:none; } @media (min-width:900px) and (hover:hover) { .atajo-pc { display:inline; } }
+  /* catálogo tocable */
+  .catalogo > div[data-accion="corte"] { cursor:pointer; transition:border-color .2s ease, background .2s ease; }
+  .catalogo > div[aria-expanded="true"] { border-color:rgba(212,175,55,.55); background:rgba(212,175,55,.07); }
+  .catalogo .mas { display:none; margin-top:6px; font-size:10px; color:var(--dorado); font-weight:700; }
+  .catalogo > div[aria-expanded="true"] .mas { display:block; }
+  .catalogo .mas u { cursor:pointer; }
+  /* visor de fotos con zoom */
+  #lb-img { touch-action:none; transform-origin:center; transition:transform .18s ease; user-select:none; -webkit-user-drag:none; }
+  #lb-img.zoom { cursor:grab; }
+  /* detalles */
+  .premio-listo { animation:premioLat 1.6s ease-in-out infinite; }
+  @keyframes premioLat { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+  #adm-grid-horas { user-select:none; -webkit-user-select:none; }
+  #adm-grid-horas [data-accion="bloqueo"].arrastrando { outline:2px solid var(--dorado-brillo); outline-offset:-2px; }
+  .hora-espera { border-style:dashed !important; }
+  #modal-overlay > div { will-change:transform; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BarberShop", "name": "Barber Franks Barber Shop", "url": "https://barber-franks2.vercel.app/", "image": "https://barber-franks2.vercel.app/og.jpg", "telephone": "+522941399288", "openingHours": "Mo-Su 07:00-20:00", "hasMap": "https://maps.app.goo.gl/RjzhMD5dBtWUByg9A"}</script>
 </head>
 <body>
+  <div id="barra-red" role="status" aria-live="polite"></div>
+  <div id="ptr" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>
   <noscript><p style="padding:24px;text-align:center">Activa JavaScript para reservar, o escríbenos por WhatsApp: 294 139 9288.</p></noscript>
   <div class="app-shell" id="app-shell">
     <canvas id="canvas-fondo"></canvas>
@@ -295,7 +346,8 @@
           <span class="text-[9px] uppercase tracking-[0.22em] text-[#d4af37] font-bold">Barber Shop</span>
         </div>
       </button>
-      <div class="flex items-center gap-3 text-xs font-semibold">
+      <div id="nav-principal" class="flex items-center gap-3 text-xs font-semibold">
+        <span id="nav-indicador" aria-hidden="true"></span>
         <button type="button" data-accion="ir" data-paso="0" id="nav-inicio" class="text-[#d4af37] transition">Inicio</button>
         <button type="button" data-accion="ir" data-paso="1" data-cortina="ELIGE TU SERVICIO|PASO 1 DE 3" id="nav-reservar" class="text-gray-400 hover:text-white transition">Reservas</button>
         <button type="button" data-accion="ir" data-paso="4" id="nav-citas" class="text-gray-400 hover:text-white transition flex items-center gap-1">
@@ -348,6 +400,9 @@
         <button type="button" data-accion="ir" data-paso="1" data-cortina="¡VAMOS CON FRANK!|ELIGE TU SERVICIO"
           class="btn-dorado w-full py-4 rounded-2xl text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl">
           <span>Agendar cita</span><i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button type="button" id="btn-repetir" data-accion="repetir" class="hidden tactil w-full py-2.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 text-xs font-bold text-[#f5d061]">
+          <i class="fa-solid fa-rotate mr-1.5"></i><span id="txt-repetir">Repetir mi última cita</span>
         </button>
 
         <div class="grid grid-cols-2 gap-2">
@@ -436,6 +491,7 @@
           <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></i>Muchos turnos</span>
           <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#fbbf24;display:inline-block"></i>Pocos</span>
           <span class="flex items-center gap-1"><i style="width:6px;height:6px;border-radius:50%;background:#f87171;display:inline-block"></i>Lleno</span>
+          <span class="atajo-pc">Atajo: ← → cambia de día, Enter continúa</span>
         </p>
 
         <div class="mt-3 space-y-3">
@@ -446,14 +502,19 @@
               <i class="fa-solid fa-bolt text-[#d4af37] mr-1"></i>Solo libres
             </button>
           </div>
-          <div>
+          <div id="tabs-franja" class="segmentos" role="tablist" aria-label="Franja del día">
+            <span class="seg-pill" aria-hidden="true"></span>
+            <button type="button" role="tab" data-accion="franja" data-franja="manana" aria-selected="true">Mañana<small id="cuenta-manana"></small></button>
+            <button type="button" role="tab" data-accion="franja" data-franja="tarde" aria-selected="false">Tarde<small id="cuenta-tarde"></small></button>
+          </div>
+          <div id="grupo-manana">
             <div class="flex items-center gap-2 mb-2">
               <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gray-400">Mañana</span>
               <span class="flex-1 h-[1px] bg-white/10"></span>
             </div>
             <div id="horas-manana" class="grid grid-cols-3 gap-2"></div>
           </div>
-          <div>
+          <div id="grupo-tarde">
             <div class="flex items-center gap-2 mb-2">
               <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gray-400">Tarde</span>
               <span class="flex-1 h-[1px] bg-white/10"></span>
@@ -506,6 +567,7 @@
           </div>
           <input type="text" id="inp-nombre" placeholder="Tu nombre completo *" aria-label="Tu nombre completo" autocomplete="name" maxlength="60" required
             class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
+          <p id="ayuda-nombre" aria-live="polite" style="min-height:16px;margin:-4px 4px 0;font-size:12px;font-weight:600"></p>
           <input type="tel" id="inp-telefono" inputmode="numeric" placeholder="Tu WhatsApp a 10 dígitos *" aria-label="Tu teléfono" autocomplete="tel-national" aria-describedby="ayuda-telefono" maxlength="16" required
             class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none transition" />
           <p id="ayuda-telefono" aria-live="polite" style="min-height:16px;margin:-4px 4px 0;font-size:12px;font-weight:600"></p>
@@ -603,13 +665,24 @@
             </div>
             <div id="lealtad-sellos-detalle" class="grid grid-cols-5 gap-2 mt-2"></div>
             <button type="button" data-accion="vincular-abrir" class="text-[11px] underline text-[#d4af37] mt-3 tactil">¿Cambiaste de celular? Recupera tus sellos</button>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" data-accion="compartir-tarjeta" class="tactil px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-gray-200"><i class="fa-solid fa-share-nodes text-[#d4af37] mr-1"></i>Compartir mi tarjeta</button>
+              <a id="btn-premio-wa" href="#" target="_blank" rel="noopener noreferrer" class="hidden tactil px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-extrabold text-emerald-300"><i class="fa-brands fa-whatsapp mr-1"></i>Pedir mi premio</a>
+            </div>
           </div>
 
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Tus Citas Guardadas</h3>
             <button type="button" data-accion="ir" data-paso="1" data-cortina="NUEVA CITA|ELIGE TU SERVICIO" class="text-xs font-bold text-[#d4af37] tactil">+ Agendar otra</button>
           </div>
+          <div id="tabs-citas" class="segmentos mb-3" role="tablist" aria-label="Tus citas">
+            <span class="seg-pill" aria-hidden="true"></span>
+            <button type="button" role="tab" data-accion="tab-citas" data-tab="proximas" aria-selected="true">Próximas<small id="cuenta-proximas"></small></button>
+            <button type="button" role="tab" data-accion="tab-citas" data-tab="historial" aria-selected="false">Historial<small id="cuenta-historial"></small></button>
+          </div>
+          <p id="ayuda-deslizar" class="tactil-solo text-[10px] text-gray-500 mb-2">Desliza una cita: ← para cancelar, → para reprogramar.</p>
           <div id="lista-mis-citas" class="space-y-2.5"></div>
+          <div id="lista-historial" class="hidden space-y-2.5"></div>
         </div>
       </div>
       <div class="pt-3">
@@ -640,16 +713,26 @@
           <div id="adm-carrusel-dias" class="flex gap-2 overflow-x-auto sin-scroll pb-1"></div>
         </div>
 
-        <div class="bg-[#13151b] border border-[#232732] rounded-2xl p-3">
+        <div id="tabs-admin" class="segmentos" role="tablist" aria-label="Secciones del panel">
+          <span class="seg-pill" aria-hidden="true"></span>
+          <button type="button" role="tab" data-accion="tab-admin" data-tab="citas" aria-selected="true">Citas<small id="cuenta-admin-citas"></small></button>
+          <button type="button" role="tab" data-accion="tab-admin" data-tab="semana" aria-selected="false">Semana</button>
+          <button type="button" role="tab" data-accion="tab-admin" data-tab="horarios" aria-selected="false">Horarios</button>
+          <button type="button" role="tab" data-accion="tab-admin" data-tab="nueva" aria-selected="false">Nueva cita</button>
+          <button type="button" role="tab" data-accion="tab-admin" data-tab="ajustes" aria-selected="false">Ajustes</button>
+        </div>
+        <div id="adm-semana" data-adm-tab="semana" class="hidden space-y-2"></div>
+
+        <div data-adm-tab="horarios" class="hidden bg-[#13151b] border border-[#232732] rounded-2xl p-3">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold text-white">Bloquear / Liberar Horarios</span>
             <button type="button" data-accion="bloquear-dia" id="btn-bloquear-dia" class="tactil px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-extrabold">Cerrar día completo</button>
           </div>
-          <p class="text-[10px] text-gray-400 mb-2">Toca una hora para bloquearla o liberarla. En verde: con cliente.</p>
+          <p class="text-[10px] text-gray-400 mb-2">Toca una hora para bloquearla o liberarla. Arrastra sobre varias para cambiar un rango (en celular, mantén presionada la primera). En verde: con cliente.</p>
           <div id="adm-grid-horas" class="grid grid-cols-4 gap-1.5"></div>
         </div>
 
-        <form id="form-walkin" class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
+        <form id="form-walkin" data-adm-tab="nueva" class="hidden bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
           <span class="text-[11px] font-bold text-white block">Agregar cita</span>
           <input type="text" id="adm-nombre" placeholder="Nombre del cliente" aria-label="Nombre del cliente" maxlength="60" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
           <input type="tel" id="adm-telefono" inputmode="numeric" placeholder="Teléfono a 10 dígitos (opcional)" aria-label="Teléfono del cliente" maxlength="16" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
@@ -658,13 +741,15 @@
           <button type="submit" id="btn-walkin" class="btn-dorado w-full py-2.5 rounded-xl text-xs uppercase">Guardar cita</button>
         </form>
 
-        <div>
+        <div data-adm-tab="citas">
           <div id="adm-proximo" class="hidden bg-[#d4af37]/10 border border-[#d4af37]/40 rounded-2xl p-3 mb-3"></div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block mb-1.5">Clientes del Día</span>
+          <input type="search" id="adm-buscar" placeholder="Buscar cliente por nombre o teléfono" aria-label="Buscar cliente" autocomplete="off" class="w-full bg-[#13151b] border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none mb-3" />
+          <span id="adm-titulo-lista" class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block mb-1.5">Clientes del Día</span>
           <div id="adm-lista-clientes" class="space-y-2"></div>
+          <div id="adm-espera" class="mt-4"></div>
         </div>
 
-        <form id="form-borrar-cliente" class="bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
+        <form id="form-borrar-cliente" data-adm-tab="ajustes" class="hidden bg-[#13151b] border border-[#232732] rounded-2xl p-3 space-y-2" novalidate>
           <span class="text-[11px] font-bold text-white block">Borrar datos de un cliente</span>
           <p class="text-[10px] text-gray-400">Si un cliente pide que borres sus datos, escribe su teléfono. Se borran sus citas, visitas y sellos.</p>
           <input type="tel" id="adm-borrar-tel" inputmode="numeric" placeholder="Teléfono a 10 dígitos" aria-label="Teléfono del cliente a borrar" maxlength="16" class="w-full bg-black/40 border border-[#232732] focus:border-[#d4af37] rounded-xl px-3 py-2 text-base text-white outline-none" />
@@ -703,6 +788,19 @@
         </form>
       </div>
 
+      <div id="modal-espera-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+        <h3 class="font-editorial text-2xl font-bold text-white uppercase">Horario ocupado</h3>
+        <p id="espera-texto" class="text-xs text-gray-300"></p>
+        <form id="form-espera" class="space-y-2" novalidate>
+          <input type="text" id="esp-nombre" placeholder="Tu nombre" aria-label="Tu nombre" maxlength="60" autocomplete="name" class="w-full bg-black/50 border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none" />
+          <input type="tel" id="esp-tel" inputmode="numeric" placeholder="Tu WhatsApp a 10 dígitos" aria-label="Tu teléfono" maxlength="16" autocomplete="tel-national" class="w-full bg-black/50 border border-[#232732] focus:border-[#d4af37] rounded-2xl px-4 py-3 text-base text-white outline-none" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" data-accion="cerrar" class="py-2.5 rounded-xl bg-white/5 text-xs font-bold text-gray-300">Cancelar</button>
+            <button type="submit" id="btn-espera" class="btn-dorado py-2.5 rounded-xl text-xs uppercase">Avísenme</button>
+          </div>
+        </form>
+      </div>
+
       <div id="modal-confirmar-box" class="hidden w-full max-w-xs bg-[#13151b] border border-[#d4af37]/50 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
         <h3 id="conf-titulo" class="font-editorial text-2xl font-bold text-white uppercase"></h3>
         <p id="conf-texto" class="text-xs text-gray-300"></p>
@@ -719,7 +817,7 @@
           <p><strong class="text-[#d4af37]">Datos que pedimos:</strong> tu nombre y tu teléfono de WhatsApp, además de la fecha, hora y servicio de tu cita. No pedimos datos sensibles.</p>
           <p><strong class="text-[#d4af37]">Para qué los usamos:</strong> apartar y administrar tu cita, avisarte o recordártela por WhatsApp y llevar tu tarjeta de cliente frecuente.</p>
           <p><strong class="text-[#d4af37]">Con quién:</strong> no vendemos ni compartimos tus datos. Se guardan en servicios de internet que usamos para operar esta página.</p>
-          <p><strong class="text-[#d4af37]">Cuánto tiempo los guardamos:</strong> tus citas canceladas o sin asistencia, 90 días; tus citas a las que sí asististe, 6 meses con todos tus datos. Después solo queda un conteo de visitas ligado a tu teléfono (para tu tarjeta de cliente frecuente) y una copia de respaldo que se borra al año. Si nos pides borrar tus datos, Frank los elimina.</p>
+          <p><strong class="text-[#d4af37]">Cuánto tiempo los guardamos:</strong> tus citas canceladas o sin asistencia, 90 días; tus citas a las que sí asististe, 6 meses con todos tus datos. Después solo queda un conteo de visitas ligado a tu teléfono (para tu tarjeta de cliente frecuente) y una copia de respaldo que se borra al año. Si te apuntas en la lista de espera de un horario, tu nombre y teléfono se guardan solo hasta que pase esa fecha. Si nos pides borrar tus datos, Frank los elimina.</p>
           <p><strong class="text-[#d4af37]">Tus derechos:</strong> puedes pedir acceder a tus datos, corregirlos, borrarlos u oponerte a su uso (derechos ARCO) escribiendo por <a id="priv-wa" href="#" target="_blank" rel="noopener noreferrer" class="underline text-[#d4af37]">WhatsApp</a>.</p>
           <p><strong class="text-[#d4af37]">Cambios:</strong> si este aviso cambia, lo publicaremos en esta misma página. Última actualización: diciembre de 2026.</p>
         </div>

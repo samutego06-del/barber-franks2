@@ -1,5 +1,5 @@
 /* Barber Franks: funciona sin internet para ver la página. Las citas siempre se consultan en línea. */
-const V = 'bf-v2';
+const V = 'bf-v3';
 const BASE = [
   '/', '/index.html', '/app.js', '/tailwind.css', '/qrcode.js', '/logo.png', '/frank.jpg', '/manifest.webmanifest',
   '/fa/css/all.min.css', '/fa/webfonts/fa-solid-900.woff2', '/fa/webfonts/fa-regular-400.woff2', '/fa/webfonts/fa-brands-400.woff2',

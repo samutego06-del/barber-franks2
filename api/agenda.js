@@ -1,5 +1,5 @@
 import { Redis } from '@upstash/redis';
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const redis = Redis.fromEnv();
 /* Permite responder al cliente sin esperar el correo. Si el paquete no está, se espera el correo como antes */
@@ -10,6 +10,7 @@ const KEY_CITAS = 'bf_citas';
 const KEY_BLOQUEOS = 'bf_bloqueos';
 const KEY_CANDADO = 'bf_candado';
 const KEY_ARCHIVO = 'bf_archivo';
+const KEY_ESPERA = 'bf_espera';     // lista de espera: personas que quieren un horario ocupado
 const KEY_VISITAS = 'bf_visitas';   // { telefono: visitas "asistió" ya archivadas }
 const DIAS_ARCHIVO = 90;            // canceladas o sin asistencia pasan al archivo
 const DIAS_ASISTIO = 180;           // las visitas viejas pasan al archivo, pero siguen contando para los sellos
@@ -38,6 +39,8 @@ const MAX_DIAS = 30;
 const MAX_CREAR = 10;       // citas nuevas por IP cada hora (Frank no tiene límite)
 const MAX_CREAR_DIA = 30;   // citas nuevas por IP cada 24 horas
 const MAX_VINCULOS = 10;    // intentos fallidos de recuperar sellos por IP cada hora
+const MAX_ESPERA = 10;      // solicitudes de lista de espera por IP cada hora
+const MAX_ESPERA_TEL = 5;   // solicitudes activas por teléfono
 const MAX_FALLOS = 10;      // contraseñas incorrectas por IP cada 15 minutos
 
 /* Compara contraseñas sin dar pistas por el tiempo de respuesta */
@@ -91,16 +94,17 @@ async function avisar(titulo, c, extra = '') {
   const key = process.env.RESEND_API_KEY, para = process.env.NOTIFY_EMAIL;
   if (!key || !para) return;
   const fecha = new Date(c.fecha + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const text = `${titulo}\n\nCliente: ${c.cliente}\nTeléfono: ${c.telefono || 'sin teléfono'}\nFecha: ${fecha}\nHora: ${c.hora} h\nServicio: ${(c.servicios || []).join(' + ')}\nTotal: $${c.total}\nCódigo: ${c.codigo}${extra}`;
+  const text = `💈 ${titulo}\n\n👤 Cliente: ${c.cliente}\n📱 Teléfono: ${c.telefono || 'sin teléfono'}\n📅 Fecha: ${fecha}\n🕐 Hora: ${c.hora} h\n✂️ Servicio: ${(c.servicios || []).join(' + ')}\n💵 Total: $${c.total}\n🔖 Código: ${c.codigo}${extra}`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || 'Barber Franks <onboarding@resend.dev>', to: [para], subject: `${titulo}: ${c.hora} h, ${c.fecha}`, text }),
+      body: JSON.stringify({ from: process.env.MAIL_FROM || 'Barber Franks <onboarding@resend.dev>', to: [para], subject: `💈 ${titulo}: ${c.hora} h, ${c.fecha}`, text }),
       signal: AbortSignal.timeout(4000)
     });
     if (!r.ok) console.error('Resend respondió', r.status);
   } catch (e) { console.error('No se pudo enviar el correo:', e.name); }
 }
+const textoEspera = (lista) => (lista.length ? `\n\n🔔 En lista de espera para ese horario:\n${lista.map((w) => `- ${w.cliente} (${w.telefono}) a las ${w.hora} h`).join('\n')}` : '');
 /* Con Vercel responde al cliente de inmediato y el correo sale por detrás */
 const lanzarAviso = (titulo, c, extra) => {
   const p = avisar(titulo, c, extra);
@@ -167,7 +171,7 @@ export default async function handler(req, res) {
     }
 
     if (op === 'estado') {
-      const [citasR, bloqueosR, visitasR] = await redis.mget(KEY_CITAS, KEY_BLOQUEOS, KEY_VISITAS);
+      const [citasR, bloqueosR, visitasR, esperaR] = await redis.mget(KEY_CITAS, KEY_BLOQUEOS, KEY_VISITAS, KEY_ESPERA);
       const citas = citasR || [];
       const bloqueos = bloqueosR || [];
       const archivadas = visitasR || {};
@@ -199,7 +203,8 @@ export default async function handler(req, res) {
         ocupados, visitas, vinculosOk,
         citas: citas.filter((c) => ids.has(c.id)),
         admin: esAdmin,
-        agenda: esAdmin ? citas.filter((c) => c.fecha >= desde) : undefined
+        agenda: esAdmin ? citas.filter((c) => c.fecha >= desde) : undefined,
+        espera: esAdmin ? (esperaR || []).filter((w) => w.fecha >= desde) : undefined
       });
     }
 
@@ -214,6 +219,7 @@ export default async function handler(req, res) {
       const [codigo, cuerpo, extra] = await conCandado(async () => {
         const citas = (await redis.get(KEY_CITAS)) || [];
         let bloqueos = (await redis.get(KEY_BLOQUEOS)) || [];
+        const espera = (await redis.get(KEY_ESPERA)) || [];
         const tel = soloDigitos(cita.telefono).slice(-10);
 
         /* Si el celular reintenta una cita que ya se guardó, se responde que está bien y no se duplica */
@@ -256,8 +262,12 @@ export default async function handler(req, res) {
         if (viejas.length || archivoNuevo.length !== archivo.length) await redis.set(KEY_ARCHIVO, archivoNuevo);
         const bloqueosVigentes = bloqueos.filter((b) => b.fecha >= hoy);
         if (bloqueosVigentes.length !== bloqueos.length) { bloqueos = bloqueosVigentes; await redis.set(KEY_BLOQUEOS, bloqueos); }
+        /* La lista de espera se limpia: fechas pasadas y quien ya reservó ese horario */
+        const esperaNueva = espera.filter((w) => w.fecha >= hoy && !(w.telefono === tel && w.fecha === cita.fecha && w.hora === cita.hora));
+        if (esperaNueva.length !== espera.length) await redis.set(KEY_ESPERA, esperaNueva);
         await redis.set(KEY_CITAS, citas.filter((c) => !esVieja(c)));
-        return [200, { ok: true }, anterior ? `\n\n(Reprogramada: antes era el ${anterior.fecha} a las ${anterior.hora} h, código ${anterior.codigo})` : ''];
+        const enEspera = anterior ? espera.filter((w) => w.fecha === anterior.fecha && (anterior.bloques || [anterior.hora]).includes(w.hora)) : [];
+        return [200, { ok: true }, anterior ? `\n\n(Reprogramada: antes era el ${anterior.fecha} a las ${anterior.hora} h, código ${anterior.codigo})${textoEspera(enEspera)}` : ''];
       });
       if (codigo === 200 && cuerpo.ok && extra !== 'repetida') {
         if (!esAdmin) {
@@ -268,12 +278,48 @@ export default async function handler(req, res) {
       return res.status(codigo).json(cuerpo);
     }
 
+    /* Lista de espera: "avísame si se libera". Frank ve la lista en su panel y le llega en el correo de cancelación */
+    if (op === 'esperar') {
+      const llave = `bf_espera:${ip}`;
+      if (Number(await redis.get(llave)) >= MAX_ESPERA) return res.status(429).json({ error: 'DEMASIADAS' });
+      const nombre = typeof datos.cliente === 'string' ? datos.cliente.trim().replace(/\s+/g, ' ') : '';
+      const telefono = typeof datos.telefono === 'string' ? datos.telefono.trim() : '';
+      if (nombre.length < 2 || nombre.length > 60 || !/^[2-9]\d{9}$/.test(telefono) || /^(\d)\1{9}$/.test(telefono) || !esFecha(datos.fecha) || !esHora(datos.hora)) return res.status(400).json({ error: 'DATOS' });
+      const a = ahora();
+      if (datos.fecha < a.fecha || (datos.fecha === a.fecha && aMin(datos.hora) <= a.min + MARGEN)) return res.status(400).json({ error: 'PASADO' });
+      if ((Date.parse(datos.fecha) - Date.parse(a.fecha)) / 86400000 > MAX_DIAS) return res.status(400).json({ error: 'DATOS' });
+      const [codigo, cuerpo] = await conCandado(async () => {
+        const [citasR, bloqueosR, esperaR] = await redis.mget(KEY_CITAS, KEY_BLOQUEOS, KEY_ESPERA);
+        const citas = citasR || [], bloqueos = bloqueosR || [], espera = esperaR || [];
+        if (bloqueos.some((b) => b.fecha === datos.fecha && b.hora === datos.hora)) return [409, { error: 'BLOQUEADO' }];
+        const ocupa = citas.some((c) => c.fecha === datos.fecha && c.estado !== 'cancelada' && (c.bloques || [c.hora]).includes(datos.hora));
+        if (!ocupa) return [409, { error: 'LIBRE' }];
+        if (espera.some((w) => w.telefono === telefono && w.fecha === datos.fecha && w.hora === datos.hora)) return [200, { ok: true }];
+        if (espera.filter((w) => w.telefono === telefono && w.fecha >= a.fecha).length >= MAX_ESPERA_TEL) return [429, { error: 'LIMITE' }];
+        espera.push({ id: randomBytes(5).toString('hex'), cliente: nombre, telefono, fecha: datos.fecha, hora: datos.hora, creadoEn: Date.now() });
+        await redis.set(KEY_ESPERA, espera);
+        return [200, { ok: true }];
+      });
+      if (codigo === 200) { const n = await redis.incr(llave); if (n === 1) await redis.expire(llave, 3600); }
+      return res.status(codigo).json(cuerpo);
+    }
+
+    if (op === 'espera-quitar') {
+      if (!esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
+      if (typeof datos.id !== 'string') return res.status(400).json({ error: 'DATOS' });
+      return await conCandado(async () => {
+        const espera = (await redis.get(KEY_ESPERA)) || [];
+        await redis.set(KEY_ESPERA, espera.filter((w) => w.id !== datos.id));
+        return res.status(200).json({ ok: true });
+      });
+    }
+
     if (op === 'estado-cita') {
       const nuevo = datos.estado;
       if (!['confirmada', 'asistio', 'cancelada'].includes(nuevo)) return res.status(400).json({ error: 'DATOS' });
       if (nuevo !== 'cancelada' && !esAdmin) return res.status(401).json({ error: 'NO_ADMIN' });
 
-      let cancelada = null;
+      let cancelada = null, enEspera = [];
       const [codigo, cuerpo] = await conCandado(async () => {
         const citas = (await redis.get(KEY_CITAS)) || [];
         const cita = citas.find((c) => c.id === datos.id);
@@ -282,10 +328,14 @@ export default async function handler(req, res) {
         if (cita.estado === 'cancelada' || (!esAdmin && cita.estado !== 'confirmada')) return [409, { error: 'ESTADO' }];
         cita.estado = nuevo;
         await redis.set(KEY_CITAS, citas);
-        if (nuevo === 'cancelada' && !esAdmin) cancelada = cita;
+        if (nuevo === 'cancelada' && !esAdmin) {
+          cancelada = cita;
+          const espera = (await redis.get(KEY_ESPERA)) || [];
+          enEspera = espera.filter((w) => w.fecha === cita.fecha && (cita.bloques || [cita.hora]).includes(w.hora));
+        }
         return [200, { ok: true }];
       });
-      if (cancelada) await lanzarAviso('Cita cancelada', cancelada);
+      if (cancelada) await lanzarAviso('Cita cancelada', cancelada, textoEspera(enEspera));
       return res.status(codigo).json(cuerpo);
     }
 
@@ -297,7 +347,8 @@ export default async function handler(req, res) {
         citas: (await redis.get(KEY_CITAS)) || [],
         bloqueos: (await redis.get(KEY_BLOQUEOS)) || [],
         archivo: (await redis.get(KEY_ARCHIVO)) || [],
-        visitasArchivadas: (await redis.get(KEY_VISITAS)) || {}
+        visitasArchivadas: (await redis.get(KEY_VISITAS)) || {},
+        espera: (await redis.get(KEY_ESPERA)) || []
       });
     }
 
@@ -315,7 +366,10 @@ export default async function handler(req, res) {
         if (archivoResto.length !== archivo.length) await redis.set(KEY_ARCHIVO, archivoResto);
         const conteo = (await redis.get(KEY_VISITAS)) || {};
         if (t in conteo) { delete conteo[t]; await redis.set(KEY_VISITAS, conteo); }
-        return res.status(200).json({ ok: true, borradas: citas.length - resto.length + archivo.length - archivoResto.length });
+        const espera = (await redis.get(KEY_ESPERA)) || [];
+        const esperaResto = espera.filter((w) => w.telefono !== t);
+        if (esperaResto.length !== espera.length) await redis.set(KEY_ESPERA, esperaResto);
+        return res.status(200).json({ ok: true, borradas: citas.length - resto.length + archivo.length - archivoResto.length + espera.length - esperaResto.length });
       });
     }
 

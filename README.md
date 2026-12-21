@@ -27,6 +27,29 @@ Hazlo en `app.js` (bloque CONFIG) y también en `api/agenda.js`.
 - La página consulta la agenda cada 60 segundos (antes 30) y con un solo comando a Upstash (antes dos).
 - Limpieza automática: las citas canceladas o sin asistencia pasan al archivo a los 90 días; las visitas a los 180 (siguen contando para los sellos como un conteo por teléfono); el archivo se borra al año.
 
+## Interactividad nueva (versión 3)
+Sin cambiar el diseño: sólo se añadió comportamiento.
+
+**Para clientes**
+- Menú inferior con indicador dorado que se desliza; botones con spinner mientras cargan.
+- Horarios con pestañas Mañana/Tarde en celular (en PC se ven juntas), esqueletos de carga y "quedan N turnos".
+- **Lista de espera** 🔔: en una hora ocupada aparece una campana; el cliente deja su WhatsApp y Frank lo ve en su panel (máx. 5 por teléfono).
+- "Repetir mi última cita", flechas ← → para cambiar de día y Enter para continuar (PC).
+- Mis Citas con pestañas Próximas / Historial; deslizar la tarjeta a la izquierda cancela y a la derecha reprograma.
+- Cancelar tiene botón **Deshacer** durante 5 segundos.
+- Jalar hacia abajo para actualizar; deslizar una ventana hacia abajo la cierra.
+- Catálogo de cortes desplegable, zoom en las fotos (doble toque, pellizco o rueda), validación del nombre en vivo.
+- Tarjeta de sellos compartible como imagen, confeti al ganar un sello, botón de WhatsApp al completar el premio.
+- Aviso de falta de internet y emojis en avisos y textos de WhatsApp.
+
+**Para Frank**
+- Pestañas Citas / Semana / Horarios / Nueva cita / Ajustes, buscador de clientes, vista de la semana con totales.
+- Botón Llamar, lista de espera con "Avisar por WhatsApp", pitido y aviso cuando entra una cita o alguien a la espera.
+- Bloquear horarios arrastrando (mouse, o mantener presionado y arrastrar en celular).
+- El correo de aviso lleva emojis e indica quién estaba en espera cuando se libera un horario.
+
+**No incluido:** notificaciones push con la app cerrada (requieren un servicio externo de envío).
+
 ## Borrar los datos de un cliente (derechos ARCO)
 En el panel de Frank, al final, "Borrar datos de un cliente": escribe su teléfono y se borran sus citas, el archivo y sus sellos.
 
